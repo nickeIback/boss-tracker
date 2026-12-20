@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roblox Boss Respawn Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            matte: {
+              bg: '#F6F8F5',
+              card: '#FFFFFF',
+              soft: '#F1F5EF',
+              tint: '#EAF0E8',
+              border: '#DCE5DA',
+            },
+            sage: {
+              100: '#EAF0E8',
+              200: '#D5E1D2',
+              300: '#B5C9B2',
+              400: '#8AA791',
+              500: '#6E8F76',
+              600: '#5B7C65',
+              700: '#496652',
+            },
+            forest: {
+              900: '#233128',
+              600: '#5A6B5F',
+              400: '#829487',
+            },
+            terracotta: {
+              50: '#FDF4F0',
+              200: '#F1D0C2',
+              600: '#B85D3B',
+              700: '#9A4A2D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F8F5;
+      color: #233128;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matte-card {
+      background-color: #FFFFFF;
+      border: 1px solid #DCE5DA;
+      box-shadow: 0 2px 10px -2px rgba(35, 49, 40, 0.04), 0 1px 3px 0 rgba(35, 49, 40, 0.03);
+    }
+
+    .matte-bar {
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid #DCE5DA;
+      box-shadow: 0 -4px 16px -4px rgba(35, 49, 40, 0.06);
+    }
+
+    @keyframes imminentPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(184, 93, 59, 0.22);
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(184, 93, 59, 0.12);
+      }
+    }
+
+    .imminent-badge {
+      animation: imminentPulse 2s ease-in-out infinite;
+    }
+
+    /* Custom subtle matte scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5EF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5D3C2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9EB49B;
+    }
+
+    /* Custom range slider for volume */
+    input[type="range"].volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 9999px;
+      background: #DCE5DA;
+      outline: none;
+    }
+    input[type="range"].volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #5B7C65;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].volume-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #496652;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-sage-200 selection:text-forest-900">
+
+  <!-- Toast / Status Notification Container (replaces alert()) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Wrapper -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-sage-100 border border-matte-border flex items-center justify-center shrink-0">
+          <!-- Sword/Boss Crest SVG -->
+          <svg class="w-6 h-6 text-sage-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 0l2.5 2.5M12 13l-2.5 2.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-forest-900">
+              Roblox Boss Respawn Tracker
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-700 border border-sage-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-sage-600 animate-pulse"></span>
+              Live 40m Cycle
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-forest-600 mt-0.5">
+            Beater &rarr; Gleam Eyes (+10m) &rarr; Nicholas (+20m) &rarr; Admin (+30m)
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Right: Live Clock + Discord Button -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="matte-card rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+          <svg class="w-4 h-4 text-sage-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+          </svg>
+          <div class="leading-tight">
+            <div id="live-clock" class="font-mono text-sm sm:text-base font-semibold text-forest-900 tabular-nums">--:--:--</div>
+            <div id="live-tz-label" class="text-[11px] text-forest-600 truncate max-w-[180px]">Detecting timezone...</div>
+          </div>
+        </div>
+
+        <!-- Discord Invite Button (auto-shown if DISCORD_INVITE_URL is configured) -->
+        <a id="discord-btn" href="#" target="_blank" rel="noopener noreferrer"
+           class="hidden items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-sage-600 hover:bg-sage-700 border border-sage-700/20 shadow-sm transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+          </svg>
+          Join Discord
+        </a>
+      </div>
+    </header>
+
+    <!-- Top Spotlight Card: Next Spawn Across All Servers -->
+    <section id="spotlight-card" class="matte-card rounded-2xl p-4 sm:p-5 mb-6 bg-gradient-to-r from-white via-white to-matte-soft">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-sage-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-sage-600">Next Spawn Across All Servers</div>
+            <div class="flex items-baseline gap-2 flex-wrap mt-0.5">
+              <span id="spotlight-boss" class="text-xl sm:text-2xl font-extrabold text-forest-900">--</span>
+              <span class="text-forest-600 text-sm">in</span>
+              <span id="spotlight-server" class="text-base sm:text-lg font-semibold text-sage-700">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <div class="text-left md:text-right">
+            <div id="spotlight-countdown" class="font-mono text-2xl sm:text-3xl font-bold text-forest-900 tabular-nums">--m --s left</div>
+            <div id="spotlight-time" class="text-xs sm:text-sm text-forest-600 font-mono tabular-nums">Spawns at --:--</div>
+          </div>
+          <div id="spotlight-action"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Bar: Timezone, 12h/24h, Sort, Alert Chime -->
+    <section class="matte-card rounded-2xl p-3.5 sm:p-4 mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+      <!-- Left: Timezone & Format -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-[220px]">
+          <label for="tz-select" class="text-xs font-medium text-forest-600 whitespace-nowrap">Timezone:</label>
+          <select id="tz-select"
+                  class="w-full sm:w-auto bg-matte-soft text-forest-900 text-xs sm:text-sm rounded-xl px-3 py-2 border border-matte-border focus:outline-none focus:border-sage-500 transition">
+          </select>
+        </div>
+
+        <!-- 12h / 24h Toggle -->
+        <div class="inline-flex rounded-xl bg-matte-soft p-1 border border-matte-border">
+          <button id="fmt-12" type="button"
+                  class="px-3 py-1 rounded-lg text-xs font-semibold transition">12h</button>
+          <button id="fmt-24" type="button"
+                  class="px-3 py-1 rounded-lg text-xs font-semibold transition">24h</button>
+        </div>
+      </div>
+
+      <!-- Right: Sort & Spawn Alert Chime -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium text-forest-600">Sort:</span>
+          <div class="inline-flex rounded-xl bg-matte-soft p-1 border border-matte-border">
+            <button id="sort-order" type="button"
+                    class="px-3 py-1 rounded-lg text-xs font-semibold transition">Server Order</button>
+            <button id="sort-soonest" type="button"
+                    class="px-3 py-1 rounded-lg text-xs font-semibold transition">Soonest Spawn</button>
+          </div>
+        </div>
+
+        <!-- Spawn Alert Chime Toggle -->
+        <button id="chime-toggle" type="button"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-matte-soft text-forest-600 border-matte-border hover:border-sage-400">
+          <svg id="chime-icon" class="w-4 h-4 text-forest-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="chime-label">60s Alert Chime: OFF</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Desktop Table View (hidden on small screens) -->
+    <section class="hidden lg:block matte-card rounded-2xl overflow-hidden mb-6">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-matte-border bg-matte-soft text-xs uppercase tracking-wider text-forest-600">
+              <th class="py-3.5 px-4 font-semibold">Server</th>
+              <th class="py-3.5 px-4 font-semibold">Next Boss Up</th>
+              <th class="py-3.5 px-4 font-semibold">Beater <span class="text-forest-400 font-normal">(+0m)</span></th>
+              <th class="py-3.5 px-4 font-semibold">Gleam Eyes <span class="text-forest-400 font-normal">(+10m)</span></th>
+              <th class="py-3.5 px-4 font-semibold">Nicholas <span class="text-forest-400 font-normal">(+20m)</span></th>
+              <th class="py-3.5 px-4 font-semibold">Admin <span class="text-forest-400 font-normal">(+30m)</span></th>
+              <th class="py-3.5 px-4 font-semibold text-right">Join</th>
+            </tr>
+          </thead>
+          <tbody id="desktop-table-body" class="divide-y divide-matte-border text-sm">
+            <!-- Populated dynamically every second -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Mobile / Tablet Card View (hidden on lg+) -->
+    <section id="mobile-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:hidden mb-6">
+      <!-- Populated dynamically every second -->
+    </section>
+
+    <!-- Unconfigured / Coming Soon Servers Collapsible Section -->
+    <section id="unconfigured-section" class="hidden mb-8">
+      <button id="unconfigured-toggle" type="button"
+              class="w-full matte-card rounded-2xl px-4 py-3 flex items-center justify-between text-sm font-medium text-forest-600 hover:text-forest-900 transition">
+        <span class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sage-300"></span>
+          <span id="unconfigured-title">Unconfigured / Coming Soon Servers</span>
+        </span>
+        <svg id="unconfigured-chevron" class="w-4 h-4 text-forest-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div id="unconfigured-list" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Populated on init -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Sticky Bottom Ad-Free Ambient Music Player Bar -->
+  <footer class="fixed bottom-0 inset-x-0 z-40 matte-bar">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+
+        <!-- Left: Play/Pause + Track/Vibe Info -->
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+          <div class="flex items-center gap-2.5">
+            <button id="music-play-btn" type="button" aria-label="Play or pause ambient music"
+                    class="w-10 h-10 rounded-full bg-sage-600 hover:bg-sage-700 text-white flex items-center justify-center shadow-sm transition shrink-0">
+              <!-- Play Icon -->
+              <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <!-- Pause Icon -->
+              <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+              </svg>
+            </button>
+
+            <div class="leading-tight min-w-0">
+              <div class="flex items-center gap-2">
+                <span id="music-status-dot" class="w-2 h-2 rounded-full bg-sage-300 shrink-0"></span>
+                <span id="music-now-playing" class="text-xs sm:text-sm font-semibold text-forest-900 truncate max-w-[180px] sm:max-w-[220px]">Ambient Audio Paused</span>
+              </div>
+              <div id="music-subtitle" class="text-[11px] text-forest-600 truncate max-w-[200px] sm:max-w-[240px]">Ad-Free Soundscape &bull; Click Play</div>
+            </div>
+          </div>
+
+          <!-- Prev/Next Track Buttons (visible for MP3 playlists) -->
+          <div id="mp3-controls" class="hidden items-center gap-1">
+            <button id="music-prev-btn" type="button" title="Previous Track"
+                    class="p-2 rounded-lg text-forest-600 hover:text-forest-900 hover:bg-matte-soft transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="music-next-btn" type="button" title="Next Track"
+                    class="p-2 rounded-lg text-forest-600 hover:text-forest-900 hover:bg-matte-soft transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Playlist Dropdown + Volume/Mute -->
+        <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <select id="playlist-select"
+                  class="bg-matte-soft text-forest-900 text-xs sm:text-sm rounded-xl px-3 py-1.5 border border-matte-border focus:outline-none focus:border-sage-500 transition max-w-[190px] sm:max-w-[220px]">
+          </select>
+
+          <div class="flex items-center gap-2">
+            <button id="music-mute-btn" type="button" title="Mute / Unmute"
+                    class="p-1.5 rounded-lg text-forest-600 hover:text-forest-900 hover:bg-matte-soft transition">
+              <svg id="icon-vol-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+              </svg>
+              <svg id="icon-vol-off" class="w-4 h-4 hidden text-terracotta-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+              </svg>
+            </button>
+            <input id="music-volume" type="range" min="0" max="1" step="0.01" value="0.45"
+                   class="volume-slider w-20 sm:w-24" aria-label="Volume" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT                                                    -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =======================================================================
+     * OWNER CONFIGURATION — EDIT THIS SECTION ONLY!
+     * ======================================================================= */
+    const OWNER_CONFIG = {
+      // Base UTC offset for your Beater anchor times below.
+      // EST = -5, EDT = -4, CST = -6, PST = -8, UTC = 0
+      BASE_UTC_OFFSET: -5,
+
+      // Optional: Paste your anonymous Discord Server Widget invite URL here.
+      // Example: "https://discord.com/invite/abc12345"
+      // Leave empty ("") to hide the Discord button.
+      DISCORD_INVITE_URL: "",
+
+      // Your 10 Roblox Private Servers.
+      // - beaterAnchor: 24-hour "HH:MM" time when Beater spawns (in BASE_UTC_OFFSET).
+      //   Leave "" to tuck the server into the "Unconfigured / Coming Soon" section.
+      // - link: Paste your Roblox private server URL (e.g., "https://www.roblox.com/share?code=...").
+      //   Leave "" to show a "Link coming soon" placeholder button.
+      SERVERS: [
+        { name: "Private Server 1",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 2",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 3",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 4",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 5",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 6",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 7",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 8",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 9",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 10", beaterAnchor: "",      link: "" }
+      ],
+
+      // Curated Ad-Free Ambient Playlists.
+      // Built-in "webaudio" playlists work immediately with zero external files.
+      // You can also add "mp3" playlists with direct .mp3 / .ogg URLs (e.g., hosted in your GitHub repo).
+      PLAYLISTS: [
+        {
+          id: "sage-breeze",
+          name: "Sage Breeze (Warm Pads)",
+          type: "webaudio",
+          mode: "twilight",
+          description: "Warm, airy ambient synth pads"
+        },
+        {
+          id: "quiet-matcha-rain",
+          name: "Quiet Matcha Rain (Rain + Drone)",
+          type: "webaudio",
+          mode: "rain",
+          description: "Soft filtered rain & gentle tones"
+        },
+        {
+          id: "meadow-drift",
+          name: "Meadow Drift (Lo-Fi Chords)",
+          type: "webaudio",
+          mode: "lofi",
+          description: "Mellow lo-fi chord progressions"
+        }
+        /* Example Custom MP3 Playlist (uncomment and add your direct MP3/OGG URLs):
+        ,{
+          id: "my-custom-mix",
+          name: "My Custom Mix (MP3)",
+          type: "mp3",
+          description: "Curated MP3 tracks",
+          tracks: [
+            { title: "Track 1", url: "https://example.com/audio/track1.mp3" },
+            { title: "Track 2", url: "https://example.com/audio/track2.mp3" }
+          ]
+        }
+        */
+      ]
+    };
+    /* =======================================================================
+     * END OF OWNER CONFIGURATION
+     * ======================================================================= */
+
+    // Boss definitions (40-minute repeating cycle, 10 minutes apart)
+    const BOSSES = [
+      { key: "beater",    name: "Beater",     offsetMin: 0,  color: "text-sage-700" },
+      { key: "gleameyes", name: "Gleam Eyes", offsetMin: 10, color: "text-sage-600" },
+      { key: "nicholas",  name: "Nicholas",   offsetMin: 20, color: "text-forest-900" },
+      { key: "admin",     name: "Admin",      offsetMin: 30, color: "text-terracotta-700" }
+    ];
+
+    const CYCLE_MS = 40 * 60 * 1000; // 40 minutes in milliseconds
+
+    // Common viewer timezones
+    const TIMEZONES = [
+      { label: "Auto (Local Timezone)", value: "AUTO" },
+      { label: "HST — Hawaii (UTC-10)", value: "Pacific/Honolulu" },
+      { label: "AKST — Alaska (UTC-9)", value: "America/Anchorage" },
+      { label: "PST — Pacific (UTC-8)", value: "America/Los_Angeles" },
+      { label: "MST — Mountain (UTC-7)", value: "America/Denver" },
+      { label: "CST — Central (UTC-6)", value: "America/Chicago" },
+      { label: "EST — Eastern (UTC-5)", value: "America/New_York" },
+      { label: "AST — Atlantic (UTC-4)", value: "America/Halifax" },
+      { label: "BRT — Brasília (UTC-3)", value: "America/Sao_Paulo" },
+      { label: "UTC — Coordinated Universal Time", value: "UTC" },
+      { label: "GMT — London (UTC+0)", value: "Europe/London" },
+      { label: "CET — Central Europe (UTC+1)", value: "Europe/Berlin" },
+      { label: "EET — Eastern Europe (UTC+2)", value: "Europe/Athens" },
+      { label: "MSK — Moscow (UTC+3)", value: "Europe/Moscow" },
+      { label: "GST — Dubai (UTC+4)", value: "Asia/Dubai" },
+      { label: "IST — India (UTC+5:30)", value: "Asia/Kolkata" },
+      { label: "ICT — Indochina (UTC+7)", value: "Asia/Bangkok" },
+      { label: "SGT/PHT — Singapore / Manila (UTC+8)", value: "Asia/Singapore" },
+      { label: "JST/KST — Tokyo / Seoul (UTC+9)", value: "Asia/Tokyo" },
+      { label: "AEST — Sydney (UTC+10)", value: "Australia/Sydney" },
+      { label: "NZST — Auckland (UTC+12)", value: "Pacific/Auckland" }
+    ];
+
+    // Application State
+    const state = {
+      localTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      selectedTimeZone: "AUTO",
+      use24Hour: false,
+      sortMode: "order", // "order" | "soonest"
+      chimeEnabled: false,
+      alertedKeys: new Set(), // prevents duplicate chimes for the same spawn window
+      unconfiguredOpen: false
+    };
+
+    /* -----------------------------------------------------------------------
+     * UTILITY FUNCTIONS
+     * ----------------------------------------------------------------------- */
+    function getActiveTimeZone() {
+      return state.selectedTimeZone === "AUTO" ? state.localTimeZone : state.selectedTimeZone;
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const borderCol = type === "alert" ? "border-terracotta-200 bg-terracotta-50 text-terracotta-700" : "border-matte-border bg-white text-forest-900";
+      toast.className = `pointer-events-auto border ${borderCol} rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium shadow-md transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("opacity-0", "translate-y-2");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function parseAnchorTime(anchorStr) {
+      if (!anchorStr || typeof anchorStr !== "string") return null;
+      const parts = anchorStr.trim().split(":");
+      if (parts.length !== 2) return null;
+      const hours = parseInt(parts[0], 10);
+      const minutes = parseInt(parts[1], 10);
+      if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+        return null;
+      }
+      return { hours, minutes };
+    }
+
+    /**
+     * Calculates the exact next respawn timestamp and remaining milliseconds
+     * for a boss on a 40-minute repeating cycle.
+     * Because 1440 min (24h) is an exact multiple of 40 min (36 cycles/day),
+     * modulo arithmetic from UTC epoch aligns cleanly across all midnight rollovers.
+     */
+    function computeBossTimer(anchorObj, bossOffsetMin, nowMs) {
+      const baseAnchorUtcMin = (anchorObj.hours * 60 + anchorObj.minutes) - (OWNER_CONFIG.BASE_UTC_OFFSET * 60);
+      const bossAnchorMs = (baseAnchorUtcMin + bossOffsetMin) * 60 * 1000;
+      const elapsed = ((nowMs - bossAnchorMs) % CYCLE_MS + CYCLE_MS) % CYCLE_MS;
+      const remainingMs = CYCLE_MS - elapsed;
+      const nextSpawnMs = nowMs + remainingMs;
+      return { remainingMs, nextSpawnMs };
+    }
+
+    function formatCountdown(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${mins}m ${String(secs).padStart(2, "0")}s left`;
+    }
+
+    function formatClockTime(timestampMs, includeSeconds = false) {
+      const tz = getActiveTimeZone();
+      try {
+        return new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          hour: state.use24Hour ? "2-digit" : "numeric",
+          minute: "2-digit",
+          second: includeSeconds ? "2-digit" : undefined,
+          hour12: !state.use24Hour
+        }).format(new Date(timestampMs));
+      } catch (err) {
+        return new Date(timestampMs).toLocaleTimeString();
+      }
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /* -----------------------------------------------------------------------
+     * SPAWN ALERT CHIME (Web Audio API)
+     * ----------------------------------------------------------------------- */
+    let chimeCtx = null;
+    function playAlertChime() {
+      try {
+        if (!chimeCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          chimeCtx = new AudioCtx();
+        }
+        if (chimeCtx.state === "suspended") chimeCtx.resume();
+
+        const now = chimeCtx.currentTime;
+        const freqs = [587.33, 880.0]; // D5 -> A5 gentle fifth chime
+        freqs.forEach((freq, idx) => {
+          const osc = chimeCtx.createOscillator();
+          const gain = chimeCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.9);
+
+          osc.connect(gain);
+          gain.connect(chimeCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.95);
+        });
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+     * RENDERING ENGINE (Runs every 1 second)
+     * ----------------------------------------------------------------------- */
+    function renderJoinButton(link, compact = false) {
+      if (link && link.trim() !== "") {
+        return `<a href="${escapeHtml(link.trim())}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-1.5 ${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-xs sm:text-sm'} font-semibold rounded-xl bg-sage-600 hover:bg-sage-700 text-white shadow-sm transition whitespace-nowrap">
+                  Join Server
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                  </svg>
+                </a>`;
+      }
+      return `<span class="inline-flex items-center justify-center ${compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs'} font-medium rounded-xl bg-matte-soft text-forest-400 border border-matte-border cursor-not-allowed whitespace-nowrap">
+                Link coming soon
+              </span>`;
+    }
+
+    function updateDashboard() {
+      const nowMs = Date.now();
+
+      // Update live header clock
+      document.getElementById("live-clock").textContent = formatClockTime(nowMs, true);
+      document.getElementById("live-tz-label").textContent =
+        state.selectedTimeZone === "AUTO"
+          ? `Auto (${state.localTimeZone})`
+          : getActiveTimeZone();
+
+      // Compute active servers
+      const activeServers = [];
+      OWNER_CONFIG.SERVERS.forEach((srv, index) => {
+        const anchorObj = parseAnchorTime(srv.beaterAnchor);
+        if (!anchorObj) return;
+
+        const bossData = BOSSES.map((boss) => {
+          const { remainingMs, nextSpawnMs } = computeBossTimer(anchorObj, boss.offsetMin, nowMs);
+          return { ...boss, remainingMs, nextSpawnMs };
+        });
+
+        // Find soonest boss for this server
+        const nextBoss = bossData.reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min), bossData[0]);
+
+        // Check 60-second alert chime
+        if (state.chimeEnabled) {
+          bossData.forEach((b) => {
+            const remSec = Math.ceil(b.remainingMs / 1000);
+            const spawnKey = `${srv.name}-${b.key}-${Math.floor(b.nextSpawnMs / 60000)}`;
+            if (remSec <= 60 && remSec >= 55 && !state.alertedKeys.has(spawnKey)) {
+              state.alertedKeys.add(spawnKey);
+              playAlertChime();
+              showToast(`${b.name} spawning in ${srv.name} in < 1 minute!`, "alert");
+            }
+          });
+        }
+
+        activeServers.push({
+          ...srv,
+          originalIndex: index,
+          bosses: bossData,
+          nextBoss
+        });
+      });
+
+      // Global Spotlight (soonest across all servers)
+      if (activeServers.length > 0) {
+        const globalNext = activeServers.reduce(
+          (best, srv) => (srv.nextBoss.remainingMs < best.nextBoss.remainingMs ? srv : best),
+          activeServers[0]
+        );
+        const nb = globalNext.nextBoss;
+        const isImminent = nb.remainingMs < 120000;
+
+        document.getElementById("spotlight-boss").textContent = nb.name;
+        document.getElementById("spotlight-server").textContent = globalNext.name;
+
+        const cdEl = document.getElementById("spotlight-countdown");
+        cdEl.textContent = formatCountdown(nb.remainingMs);
+        cdEl.className = `font-mono text-2xl sm:text-3xl font-bold tabular-nums ${isImminent ? 'text-terracotta-600' : 'text-forest-900'}`;
+
+        document.getElementById("spotlight-time").textContent = `Spawns at ${formatClockTime(nb.nextSpawnMs)}`;
+        document.getElementById("spotlight-action").innerHTML = renderJoinButton(globalNext.link, false);
+      } else {
+        document.getElementById("spotlight-boss").textContent = "No Active Servers";
+        document.getElementById("spotlight-server").textContent = "Add anchor times in config";
+        document.getElementById("spotlight-countdown").textContent = "--m --s";
+        document.getElementById("spotlight-time").textContent = "";
+        document.getElementById("spotlight-action").innerHTML = "";
+      }
+
+      // Sort servers
+      const sortedServers = [...activeServers];
+      if (state.sortMode === "soonest") {
+        sortedServers.sort((a, b) => a.nextBoss.remainingMs - b.nextBoss.remainingMs);
+      } else {
+        sortedServers.sort((a, b) => a.originalIndex - b.originalIndex);
+      }
+
+      // Render Desktop Table
+      const tbody = document.getElementById("desktop-table-body");
+      tbody.innerHTML = sortedServers.map((srv) => {
+        const nb = srv.nextBoss;
+        const nbImminent = nb.remainingMs < 120000;
+
+        const bossCells = srv.bosses.map((b) => {
+          const imminent = b.remainingMs < 120000;
+          const isNext = b.key === nb.key;
+          return `
+            <td class="py-3.5 px-4 align-middle">
+              <div class="font-mono text-sm font-semibold text-forest-900 tabular-nums">${formatClockTime(b.nextSpawnMs)}</div>
+              <div class="mt-1">
+                <span class="inline-block font-mono text-xs tabular-nums px-2 py-0.5 rounded-md ${
+                  imminent
+                    ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 font-semibold imminent-badge'
+                    : isNext
+                      ? 'bg-sage-100 text-sage-700 border border-sage-200 font-medium'
+                      : 'text-forest-600'
+                }">
+                  ${formatCountdown(b.remainingMs)}
+                </span>
+              </div>
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-matte-soft/70 transition">
+            <td class="py-3.5 px-4 font-semibold text-forest-900 whitespace-nowrap">${escapeHtml(srv.name)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                nbImminent
+                  ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 imminent-badge'
+                  : 'bg-sage-100 text-sage-700 border border-sage-200'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${nbImminent ? 'bg-terracotta-600 animate-ping' : 'bg-sage-600'}"></span>
+                ${nb.name}
+              </span>
+            </td>
+            ${bossCells}
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              ${renderJoinButton(srv.link, true)}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Render Mobile Cards
+      const mobileContainer = document.getElementById("mobile-cards-container");
+      mobileContainer.innerHTML = sortedServers.map((srv) => {
+        const nb = srv.nextBoss;
+        const nbImminent = nb.remainingMs < 120000;
+
+        const bossRows = srv.bosses.map((b) => {
+          const imminent = b.remainingMs < 120000;
+          const isNext = b.key === nb.key;
+          return `
+            <div class="flex items-center justify-between py-2 px-3 rounded-xl ${
+              imminent
+                ? 'bg-terracotta-50 border border-terracotta-200 imminent-badge'
+                : isNext
+                  ? 'bg-sage-100/70 border border-sage-200'
+                  : 'bg-matte-soft border border-matte-border/60'
+            }">
+              <div>
+                <div class="text-xs font-semibold ${b.color}">${b.name}</div>
+                <div class="font-mono text-xs text-forest-600 tabular-nums">${formatClockTime(b.nextSpawnMs)}</div>
+              </div>
+              <div class="font-mono text-xs font-semibold tabular-nums ${
+                imminent ? 'text-terracotta-700' : isNext ? 'text-sage-700' : 'text-forest-600'
+              }">
+                ${formatCountdown(b.remainingMs)}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="matte-card rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-forest-900">${escapeHtml(srv.name)}</h3>
+                <div class="text-xs text-forest-600 mt-0.5">
+                  Next: <span class="font-semibold ${nbImminent ? 'text-terracotta-700' : 'text-sage-700'}">${nb.name}</span>
+                </div>
+              </div>
+              ${renderJoinButton(srv.link, true)}
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              ${bossRows}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderUnconfiguredServers() {
+      const unconfigured = OWNER_CONFIG.SERVERS.filter((s) => !parseAnchorTime(s.beaterAnchor));
+      const section = document.getElementById("unconfigured-section");
+      if (unconfigured.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+      section.classList.remove("hidden");
+      document.getElementById("unconfigured-title").textContent =
+        `Unconfigured / Coming Soon (${unconfigured.length} Server${unconfigured.length > 1 ? 's' : ''})`;
+
+      const list = document.getElementById("unconfigured-list");
+      list.innerHTML = unconfigured.map((s) => `
+        <div class="matte-card rounded-xl px-4 py-3 flex items-center justify-between opacity-85">
+          <span class="text-sm font-medium text-forest-900">${escapeHtml(s.name)}</span>
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-matte-soft text-forest-600 border border-matte-border">Coming Soon</span>
+        </div>
+      `).join("");
+    }
+
+    /* -----------------------------------------------------------------------
+     * AD-FREE AMBIENT MUSIC ENGINE (Web Audio API + Direct MP3 Support)
+     * ----------------------------------------------------------------------- */
+    class AmbientMusicPlayer {
+      constructor(playlists) {
+        this.playlists = playlists;
+        this.currentPlaylist = playlists[0];
+        this.currentTrackIndex = 0;
+        this.isPlaying = false;
+        this.isMuted = false;
+        this.volume = 0.45;
+
+        // Web Audio nodes
+        this.ctx = null;
+        this.masterGain = null;
+        this.activeNodes = [];
+        this.loopTimer = null;
+
+        // HTML5 Audio element for MP3 playlists
+        this.audioEl = new Audio();
+        this.audioEl.crossOrigin = "anonymous";
+        this.audioEl.addEventListener("ended", () => this.nextTrack());
+        this.audioEl.addEventListener("error", () => {
+          showToast("Could not load MP3 track. Check the track URL.", "alert");
+        });
+      }
+
+      initWebAudio() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      setVolume(vol) {
+        this.volume = Math.max(0, Math.min(1, vol));
+        const effectiveVol = this.isMuted ? 0 : this.volume;
+        this.audioEl.volume = effectiveVol;
+        if (this.ctx && this.masterGain && this.isPlaying) {
+          this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+          this.masterGain.gain.setTargetAtTime(Math.max(0.0001, effectiveVol * 0.55), this.ctx.currentTime, 0.08);
+        }
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        this.setVolume(this.volume);
+        return this.isMuted;
+      }
+
+      selectPlaylist(playlistId) {
+        const found = this.playlists.find((p) => p.id === playlistId);
+        if (!found) return;
+        const wasPlaying = this.isPlaying;
+        this.stopAll(false);
+        this.currentPlaylist = found;
+        this.currentTrackIndex = 0;
+        if (wasPlaying) {
+          this.play();
+        }
+      }
+
+      togglePlay() {
+        if (this.isPlaying) {
+          this.pause();
+        } else {
+          this.play();
+        }
+        return this.isPlaying;
+      }
+
+      play() {
+        this.isPlaying = true;
+        if (this.currentPlaylist.type === "mp3") {
+          this.stopWebAudio();
+          const tracks = this.currentPlaylist.tracks || [];
+          if (tracks.length === 0) {
+            showToast("No MP3 tracks configured in this playlist.", "alert");
+            this.isPlaying = false;
+            return;
+          }
+          const track = tracks[this.currentTrackIndex % tracks.length];
+          if (this.audioEl.src !== track.url) {
+            this.audioEl.src = track.url;
+          }
+          this.audioEl.volume = this.isMuted ? 0 : this.volume;
+          this.audioEl.play().catch(() => {
+            showToast("Click Play again to start audio.", "info");
+          });
+        } else {
+          this.audioEl.pause();
+          this.startWebAudio(this.currentPlaylist.mode);
+        }
+      }
+
+      pause() {
+        this.isPlaying = false;
+        this.audioEl.pause();
+        this.stopWebAudio();
+      }
+
+      stopAll(resetPlaying = true) {
+        if (resetPlaying) this.isPlaying = false;
+        this.audioEl.pause();
+        this.stopWebAudio();
+      }
+
+      nextTrack() {
+        if (this.currentPlaylist.type !== "mp3") return;
+        const len = (this.currentPlaylist.tracks || []).length;
+        if (len === 0) return;
+        this.currentTrackIndex = (this.currentTrackIndex + 1) % len;
+        if (this.isPlaying) this.play();
+      }
+
+      prevTrack() {
+        if (this.currentPlaylist.type !== "mp3") return;
+        const len = (this.currentPlaylist.tracks || []).length;
+        if (len === 0) return;
+        this.currentTrackIndex = (this.currentTrackIndex - 1 + len) % len;
+        if (this.isPlaying) this.play();
+      }
+
+      getNowPlayingText() {
+        if (!this.isPlaying) {
+          return {
+            title: "Ambient Audio Paused",
+            subtitle: `${this.currentPlaylist.description} • Click Play`
+          };
+        }
+        if (this.currentPlaylist.type === "mp3") {
+          const tracks = this.currentPlaylist.tracks || [];
+          const track = tracks[this.currentTrackIndex % tracks.length];
+          return {
+            title: track ? track.title : this.currentPlaylist.name,
+            subtitle: `${this.currentPlaylist.name} (${this.currentTrackIndex + 1}/${tracks.length})`
+          };
+        }
+        return {
+          title: this.currentPlaylist.name,
+          subtitle: `Live Ad-Free Soundscape • ${this.currentPlaylist.description}`
+        };
+      }
+
+      stopWebAudio() {
+        if (this.loopTimer) {
+          clearInterval(this.loopTimer);
+          this.loopTimer = null;
+        }
+        if (this.ctx && this.masterGain) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(0.0001, now, 0.15);
+          const nodesToStop = [...this.activeNodes];
+          this.activeNodes = [];
+          setTimeout(() => {
+            nodesToStop.forEach((n) => {
+              try { n.stop && n.stop(); } catch (e) {}
+              try { n.disconnect && n.disconnect(); } catch (e) {}
+            });
+          }, 450);
+        }
+      }
+
+      startWebAudio(mode) {
+        this.initWebAudio();
+        this.stopWebAudio();
+
+        const now = this.ctx.currentTime;
+        const targetGain = this.isMuted ? 0.0001 : Math.max(0.0001, this.volume * 0.55);
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(0.0001, now);
+        this.masterGain.gain.exponentialRampToValueAtTime(targetGain, now + 0.8);
+
+        if (mode === "twilight") {
+          this.startTwilightPads();
+        } else if (mode === "lofi") {
+          this.startLofiChords();
+        } else if (mode === "rain") {
+          this.startRainSoundscape();
+        }
+      }
+
+      // Mode 1: Twilight Drift — Warm dreamy synth pads
+      startTwilightPads() {
+        const chords = [
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 392.00], // G6
+          [164.81, 196.00, 246.94, 293.66]  // Em7
+        ];
+        let step = 0;
+
+        const playPadChord = () => {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = chords[step % chords.length];
+          step++;
+
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const env = this.ctx.createGain();
+
+            osc.type = idx % 2 === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            osc.detune.setValueAtTime((idx - 1.5) * 4, now);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(650, now);
+            filter.frequency.linearRampToValueAtTime(1100, now + 3.2);
+            filter.frequency.linearRampToValueAtTime(550, now + 7.2);
+
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.11, now + 2.2);
+            env.gain.linearRampToValueAtTime(0.08, now + 5.2);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + 7.6);
+
+            osc.connect(filter);
+            filter.connect(env);
+            env.connect(this.masterGain);
+
+            osc.start(now);
+            osc.stop(now + 7.8);
+            this.activeNodes.push(osc);
+          });
+        };
+
+        playPadChord();
+        this.loopTimer = setInterval(playPadChord, 6800);
+      }
+
+      // Mode 2: Midnight Grind — Mellow lo-fi electric piano chord progressions
+      startLofiChords() {
+        const progression = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [293.66, 349.23, 440.00, 523.25], // Dm7
+          [196.00, 246.94, 329.63, 349.23]  // G13
+        ];
+        let step = 0;
+
+        const playChord = () => {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = progression[step % progression.length];
+          step++;
+
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const env = this.ctx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq * 0.5, now + i * 0.06);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(900, now);
+
+            const start = now + i * 0.06;
+            env.gain.setValueAtTime(0.0001, start);
+            env.gain.linearRampToValueAtTime(0.14, start + 0.08);
+            env.gain.exponentialRampToValueAtTime(0.0001, start + 3.6);
+
+            osc.connect(filter);
+            filter.connect(env);
+            env.connect(this.masterGain);
+
+            osc.start(start);
+            osc.stop(start + 3.8);
+            this.activeNodes.push(osc);
+          });
+        };
+
+        playChord();
+        this.loopTimer = setInterval(playChord, 3400);
+      }
+
+      // Mode 3: Deep Focus Rain — Soft filtered pink noise + gentle ambient drone
+      startRainSoundscape() {
+        const bufferSize = this.ctx.sampleRate * 3;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+
+        // Pink-ish filtered noise for soft rain texture
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + white * 0.0990460;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.06;
+        }
+
+        const rainSource = this.ctx.createBufferSource();
+        rainSource.buffer = noiseBuffer;
+        rainSource.loop = true;
+
+        const rainFilter = this.ctx.createBiquadFilter();
+        rainFilter.type = "lowpass";
+        rainFilter.frequency.setValueAtTime(950, this.ctx.currentTime);
+
+        const rainGain = this.ctx.createGain();
+        rainGain.gain.setValueAtTime(0.65, this.ctx.currentTime);
+
+        rainSource.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(this.masterGain);
+        rainSource.start();
+        this.activeNodes.push(rainSource);
+
+        // Gentle warm harmonic drone underneath
+        [130.81, 196.00].forEach((freq) => {
+          const osc = this.ctx.createOscillator();
+          const droneGain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          droneGain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+          osc.connect(droneGain);
+          droneGain.connect(this.masterGain);
+          osc.start();
+          this.activeNodes.push(osc);
+        });
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+     * INITIALIZATION & EVENT LISTENERS
+     * ----------------------------------------------------------------------- */
+    function initApp() {
+      // 1. Discord Button
+      if (OWNER_CONFIG.DISCORD_INVITE_URL && OWNER_CONFIG.DISCORD_INVITE_URL.trim() !== "") {
+        const discordBtn = document.getElementById("discord-btn");
+        discordBtn.href = OWNER_CONFIG.DISCORD_INVITE_URL.trim();
+        discordBtn.classList.remove("hidden");
+        discordBtn.classList.add("inline-flex");
+      }
+
+      // 2. Populate Timezone Dropdown
+      const tzSelect = document.getElementById("tz-select");
+      TIMEZONES.forEach((tz) => {
+        const opt = document.createElement("option");
+        opt.value = tz.value;
+        opt.textContent = tz.value === "AUTO"
+          ? `Auto (${state.localTimeZone})`
+          : tz.label;
+        tzSelect.appendChild(opt);
+      });
+      tzSelect.value = state.selectedTimeZone;
+      tzSelect.addEventListener("change", (e) => {
+        state.selectedTimeZone = e.target.value;
+        updateDashboard();
+      });
+
+      // 3. 12h / 24h Format Buttons
+      const btn12 = document.getElementById("fmt-12");
+      const btn24 = document.getElementById("fmt-24");
+      const syncFormatButtons = () => {
+        btn12.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${!state.use24Hour ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+        btn24.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.use24Hour ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+      };
+      btn12.addEventListener("click", () => { state.use24Hour = false; syncFormatButtons(); updateDashboard(); });
+      btn24.addEventListener("click", () => { state.use24Hour = true; syncFormatButtons(); updateDashboard(); });
+      syncFormatButtons();
+
+      // 4. Sort Buttons
+      const btnOrder = document.getElementById("sort-order");
+      const btnSoonest = document.getElementById("sort-soonest");
+      const syncSortButtons = () => {
+        btnOrder.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.sortMode === 'order' ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+        btnSoonest.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.sortMode === 'soonest' ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+      };
+      btnOrder.addEventListener("click", () => { state.sortMode = "order"; syncSortButtons(); updateDashboard(); });
+      btnSoonest.addEventListener("click", () => { state.sortMode = "soonest"; syncSortButtons(); updateDashboard(); });
+      syncSortButtons();
+
+      // 5. Spawn Alert Chime Toggle
+      const chimeBtn = document.getElementById("chime-toggle");
+      const chimeLabel = document.getElementById("chime-label");
+      const chimeIcon = document.getElementById("chime-icon");
+      chimeBtn.addEventListener("click", () => {
+        state.chimeEnabled = !state.chimeEnabled;
+        if (state.chimeEnabled) {
+          chimeLabel.textContent = "60s Alert Chime: ON";
+          chimeBtn.classList.add("bg-sage-100", "text-sage-700", "border-sage-300");
+          chimeBtn.classList.remove("bg-matte-soft", "text-forest-600", "border-matte-border");
+          chimeIcon.classList.add("text-sage-600");
+          chimeIcon.classList.remove("text-forest-400");
+          playAlertChime();
+          showToast("Spawn alert chime enabled (triggers at 60s remaining).");
+        } else {
+          chimeLabel.textContent = "60s Alert Chime: OFF";
+          chimeBtn.classList.remove("bg-sage-100", "text-sage-700", "border-sage-300");
+          chimeBtn.classList.add("bg-matte-soft", "text-forest-600", "border-matte-border");
+          chimeIcon.classList.remove("text-sage-600");
+          chimeIcon.classList.add("text-forest-400");
+        }
+      });
+
+      // 6. Unconfigured Servers Toggle
+      renderUnconfiguredServers();
+      document.getElementById("unconfigured-toggle").addEventListener("click", () => {
+        state.unconfiguredOpen = !state.unconfiguredOpen;
+        document.getElementById("unconfigured-list").classList.toggle("hidden", !state.unconfiguredOpen);
+        document.getElementById("unconfigured-chevron").classList.toggle("rotate-180", state.unconfiguredOpen);
+      });
+
+      // 7. Ambient Music Player Setup
+      const player = new AmbientMusicPlayer(OWNER_CONFIG.PLAYLISTS);
+      const playlistSelect = document.getElementById("playlist-select");
+      const playBtn = document.getElementById("music-play-btn");
+      const iconPlay = document.getElementById("icon-play");
+      const iconPause = document.getElementById("icon-pause");
+      const statusDot = document.getElementById("music-status-dot");
+      const nowPlayingEl = document.getElementById("music-now-playing");
+      const subtitleEl = document.getElementById("music-subtitle");
+      const mp3Controls = document.getElementById("mp3-controls");
+      const muteBtn = document.getElementById("music-mute-btn");
+      const iconVolOn = document.getElementById("icon-vol-on");
+      const iconVolOff = document.getElementById("icon-vol-off");
+      const volumeSlider = document.getElementById("music-volume");
+
+      OWNER_CONFIG.PLAYLISTS.forEach((pl) => {
+        const opt = document.createElement("option");
+        opt.value = pl.id;
+        opt.textContent = pl.name;
+        playlistSelect.appendChild(opt);
+      });
+
+      const syncMusicUI = () => {
+        const info = player.getNowPlayingText();
+        nowPlayingEl.textContent = info.title;
+        subtitleEl.textContent = info.subtitle;
+
+        iconPlay.classList.toggle("hidden", player.isPlaying);
+        iconPause.classList.toggle("hidden", !player.isPlaying);
+
+        statusDot.className = `w-2 h-2 rounded-full shrink-0 ${
+          player.isPlaying ? 'bg-sage-600 animate-pulse' : 'bg-sage-300'
+        }`;
+
+        const isMp3 = player.currentPlaylist.type === "mp3";
+        mp3Controls.classList.toggle("hidden", !isMp3);
+        mp3Controls.classList.toggle("flex", isMp3);
+      };
+
+      playBtn.addEventListener("click", () => {
+        player.togglePlay();
+        syncMusicUI();
+      });
+
+      playlistSelect.addEventListener("change", (e) => {
+        player.selectPlaylist(e.target.value);
+        syncMusicUI();
+      });
+
+      document.getElementById("music-prev-btn").addEventListener("click", () => {
+        player.prevTrack();
+        syncMusicUI();
+      });
+
+      document.getElementById("music-next-btn").addEventListener("click", () => {
+        player.nextTrack();
+        syncMusicUI();
+      });
+
+      volumeSlider.addEventListener("input", (e) => {
+        player.setVolume(parseFloat(e.target.value));
+      });
+
+      muteBtn.addEventListener("click", () => {
+        const muted = player.toggleMute();
+        iconVolOn.classList.toggle("hidden", muted);
+        iconVolOff.classList.toggle("hidden", !muted);
+      });
+
+      syncMusicUI();
+
+      // 8. Start Live 1-Second Loop
+      updateDashboard();
+      setInterval(updateDashboard, 1000);
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
