@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xmas Bosses Timer</title>
+  <title>Roblox Boss Respawn Tracker</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -154,22 +154,22 @@
         </div>
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 id="site-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-forest-900">
-              Xmas Bosses Timer
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-forest-900">
+              Roblox Boss Respawn Tracker
             </h1>
-            <span id="cycle-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-700 border border-sage-200">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-700 border border-sage-200">
               <span class="w-1.5 h-1.5 rounded-full bg-sage-600 animate-pulse"></span>
               Live 40m Cycle
             </span>
           </div>
-          <p id="boss-cycle-subtitle" class="text-xs sm:text-sm text-forest-600 mt-0.5">
+          <p class="text-xs sm:text-sm text-forest-600 mt-0.5">
             Beater &rarr; Gleam Eyes (+10m) &rarr; Nicholas (+20m) &rarr; Admin (+30m)
           </p>
         </div>
       </div>
 
-      <!-- Header Right: Live Clock + Tip Jar + Discord Button -->
-      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+      <!-- Header Right: Live Clock + Discord Button -->
+      <div class="flex flex-wrap items-center gap-3">
         <div class="matte-card rounded-xl px-3.5 py-2 flex items-center gap-2.5">
           <svg class="w-4 h-4 text-sage-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="9"></circle>
@@ -181,29 +181,13 @@
           </div>
         </div>
 
-        <!-- Tip Jar / Support Button (auto-shown if donationUrl is configured) -->
-        <div id="donation-wrapper" class="hidden relative group">
-          <a id="donation-btn" href="#" target="_blank" rel="noopener noreferrer"
-             title="Free & ad-free. Tips are always appreciated, never required."
-             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-sage-700 bg-sage-100 hover:bg-sage-200 border border-sage-300/80 shadow-sm transition">
-            <svg class="w-4 h-4 text-sage-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
-            Tip Jar
-          </a>
-          <!-- Subtle Hover Tooltip -->
-          <div class="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute right-0 top-full mt-2 w-60 z-30 bg-forest-900 text-white text-[11px] leading-relaxed rounded-xl px-3 py-2 shadow-lg">
-            Free &amp; ad-free. Tips are always appreciated, never required.
-          </div>
-        </div>
-
-        <!-- Discord Invite Button (auto-shown if discordUrl is configured) -->
+        <!-- Discord Invite Button (auto-shown if DISCORD_INVITE_URL is configured) -->
         <a id="discord-btn" href="#" target="_blank" rel="noopener noreferrer"
            class="hidden items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-sage-600 hover:bg-sage-700 border border-sage-700/20 shadow-sm transition">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
           </svg>
-          Discord
+          Join Discord
         </a>
       </div>
     </header>
@@ -285,8 +269,14 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr id="desktop-table-head" class="border-b border-matte-border bg-matte-soft text-xs uppercase tracking-wider text-forest-600">
-              <!-- Populated dynamically from OWNER_CONFIG.bosses -->
+            <tr class="border-b border-matte-border bg-matte-soft text-xs uppercase tracking-wider text-forest-600">
+              <th class="py-3.5 px-4 font-semibold">Server</th>
+              <th class="py-3.5 px-4 font-semibold">Next Boss Up</th>
+              <th class="py-3.5 px-4 font-semibold">Beater <span class="text-forest-400 font-normal">(+0m)</span></th>
+              <th class="py-3.5 px-4 font-semibold">Gleam Eyes <span class="text-forest-400 font-normal">(+10m)</span></th>
+              <th class="py-3.5 px-4 font-semibold">Nicholas <span class="text-forest-400 font-normal">(+20m)</span></th>
+              <th class="py-3.5 px-4 font-semibold">Admin <span class="text-forest-400 font-normal">(+30m)</span></th>
+              <th class="py-3.5 px-4 font-semibold text-right">Join</th>
             </tr>
           </thead>
           <tbody id="desktop-table-body" class="divide-y divide-matte-border text-sm">
@@ -392,57 +382,40 @@
   <!-- ===================================================================== -->
   <script>
     /* =======================================================================
-     * OWNER CONFIGURATION — EDIT EVERYTHING YOU NEED RIGHT HERE!
-     * =======================================================================
-     * How to edit in GitHub:
-     * 1. Open index.html in your repo and click the pencil icon (Edit).
-     * 2. Change any value inside OWNER_CONFIG below.
-     * 3. Click "Commit changes" — your live site updates in ~1 minute.
+     * OWNER CONFIGURATION — EDIT THIS SECTION ONLY!
      * ======================================================================= */
     const OWNER_CONFIG = {
-      // 1. Page Title (shown in browser tab & top heading)
-      siteTitle: "Xmas Bosses Timer",
+      // Base UTC offset for your Beater anchor times below.
+      // EST = -5, EDT = -4, CST = -6, PST = -8, UTC = 0
+      BASE_UTC_OFFSET: -5,
 
-      // 2. Top-Right Buttons (leave "" to hide a button)
-      discordUrl: "",   // Example: "https://discord.com/invite/abc12345"
-      donationUrl: "",  // Example: "https://paypal.me/YourBusinessAlias"
+      // Optional: Paste your anonymous Discord Server Widget invite URL here.
+      // Example: "https://discord.com/invite/abc12345"
+      // Leave empty ("") to hide the Discord button.
+      DISCORD_INVITE_URL: "",
 
-      // 3. Boss Timer Settings
-      // Base UTC offset for the beaterAnchor times below:
-      // EST = -5 | EDT = -4 | CST = -6 | PST = -8 | UTC = 0
-      baseUtcOffset: -5,
-
-      // Total minutes in one full repeating boss cycle
-      cycleMinutes: 40,
-
-      // Boss names & how many minutes after Beater each boss spawns
-      bosses: [
-        { name: "Beater",     offsetMinutes: 0  },
-        { name: "Gleam Eyes", offsetMinutes: 10 },
-        { name: "Nicholas",   offsetMinutes: 20 },
-        { name: "Admin",      offsetMinutes: 30 }
-      ],
-
-      // 4. Private Servers List
-      // - name: Display name for the server
-      // - link: Your Roblox private server URL (leave "" for "Link coming soon")
-      // - beaterAnchor: 24-hour "HH:MM" time when Beater spawns (in baseUtcOffset).
+      // Your 10 Roblox Private Servers.
+      // - beaterAnchor: 24-hour "HH:MM" time when Beater spawns (in BASE_UTC_OFFSET).
       //   Leave "" to tuck the server into the "Unconfigured / Coming Soon" section.
-      servers: [
-        { name: "Ghoul",  link: "https://www.roblox.com/share?code=fd58f807b240514299c024c4114d4c54&type=Server", beaterAnchor: "15:17" },
-        { name: "Private Server 2",  link: "", beaterAnchor: "15:17" },
-        { name: "Private Server 3",  link: "", beaterAnchor: "15:17" },
-        { name: "Private Server 4",  link: "", beaterAnchor: "15:17" },
-        { name: "Private Server 5",  link: "", beaterAnchor: "15:17" },
-        { name: "Private Server 6",  link: "", beaterAnchor: "" },
-        { name: "Private Server 7",  link: "", beaterAnchor: "" },
-        { name: "Private Server 8",  link: "", beaterAnchor: "" },
-        { name: "Private Server 9",  link: "", beaterAnchor: "" },
-        { name: "Private Server 10", link: "", beaterAnchor: "" }
+      // - link: Paste your Roblox private server URL (e.g., "https://www.roblox.com/share?code=...").
+      //   Leave "" to show a "Link coming soon" placeholder button.
+      SERVERS: [
+        { name: "Ghoul",  beaterAnchor: "15:17", link: "https://www.roblox.com/share?code=fd58f807b240514299c024c4114d4c54&type=Server" },
+        { name: "Private Server 2",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 3",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 4",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 5",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 6",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 7",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 8",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 9",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 10", beaterAnchor: "",      link: "" }
       ],
 
-      // 5. Ad-Free Ambient Playlists (bottom music bar)
-      playlists: [
+      // Curated Ad-Free Ambient Playlists.
+      // Built-in "webaudio" playlists work immediately with zero external files.
+      // You can also add "mp3" playlists with direct .mp3 / .ogg URLs (e.g., hosted in your GitHub repo).
+      PLAYLISTS: [
         {
           id: "sage-breeze",
           name: "Sage Breeze (Warm Pads)",
@@ -479,25 +452,42 @@
       ]
     };
     /* =======================================================================
-     * END OF OWNER CONFIGURATION — No need to edit below this line!
+     * END OF OWNER CONFIGURATION
      * ======================================================================= */
 
-    const BOSS_COLOR_PALETTE = [
-      "text-sage-700",
-      "text-sage-600",
-      "text-forest-900",
-      "text-terracotta-700"
+    // Boss definitions (40-minute repeating cycle, 10 minutes apart)
+    const BOSSES = [
+      { key: "beater",    name: "Beater",     offsetMin: 0,  color: "text-sage-700" },
+      { key: "gleameyes", name: "Gleam Eyes", offsetMin: 10, color: "text-sage-600" },
+      { key: "nicholas",  name: "Nicholas",   offsetMin: 20, color: "text-forest-900" },
+      { key: "admin",     name: "Admin",      offsetMin: 30, color: "text-terracotta-700" }
     ];
 
-    // Build internal boss list and cycle duration from OWNER_CONFIG
-    const BOSSES = OWNER_CONFIG.bosses.map((b, idx) => ({
-      key: `boss-${idx}`,
-      name: b.name,
-      offsetMin: b.offsetMinutes,
-      color: BOSS_COLOR_PALETTE[idx % BOSS_COLOR_PALETTE.length]
-    }));
+    const CYCLE_MS = 40 * 60 * 1000; // 40 minutes in milliseconds
 
-    const CYCLE_MS = OWNER_CONFIG.cycleMinutes * 60 * 1000;
+    // Common viewer timezones
+    const TIMEZONES = [
+      { label: "Auto (Local Timezone)", value: "AUTO" },
+      { label: "HST — Hawaii (UTC-10)", value: "Pacific/Honolulu" },
+      { label: "AKST — Alaska (UTC-9)", value: "America/Anchorage" },
+      { label: "PST — Pacific (UTC-8)", value: "America/Los_Angeles" },
+      { label: "MST — Mountain (UTC-7)", value: "America/Denver" },
+      { label: "CST — Central (UTC-6)", value: "America/Chicago" },
+      { label: "EST — Eastern (UTC-5)", value: "America/New_York" },
+      { label: "AST — Atlantic (UTC-4)", value: "America/Halifax" },
+      { label: "BRT — Brasília (UTC-3)", value: "America/Sao_Paulo" },
+      { label: "UTC — Coordinated Universal Time", value: "UTC" },
+      { label: "GMT — London (UTC+0)", value: "Europe/London" },
+      { label: "CET — Central Europe (UTC+1)", value: "Europe/Berlin" },
+      { label: "EET — Eastern Europe (UTC+2)", value: "Europe/Athens" },
+      { label: "MSK — Moscow (UTC+3)", value: "Europe/Moscow" },
+      { label: "GST — Dubai (UTC+4)", value: "Asia/Dubai" },
+      { label: "IST — India (UTC+5:30)", value: "Asia/Kolkata" },
+      { label: "ICT — Indochina (UTC+7)", value: "Asia/Bangkok" },
+      { label: "SGT/PHT — Singapore / Manila (UTC+8)", value: "Asia/Singapore" },
+      { label: "JST/KST — Tokyo / Seoul (UTC+9)", value: "Asia/Tokyo" },
+      { label: "AEST — Sydney (UTC+10)", value: "Australia/Sydney" },
+      { label: "NZST — Auckland (UTC+12)", value: "Pacific/Auckland" }
     ];
 
     // Application State
@@ -555,7 +545,7 @@
      * modulo arithmetic from UTC epoch aligns cleanly across all midnight rollovers.
      */
     function computeBossTimer(anchorObj, bossOffsetMin, nowMs) {
-      const baseAnchorUtcMin = (anchorObj.hours * 60 + anchorObj.minutes) - (OWNER_CONFIG.baseUtcOffset * 60);
+      const baseAnchorUtcMin = (anchorObj.hours * 60 + anchorObj.minutes) - (OWNER_CONFIG.BASE_UTC_OFFSET * 60);
       const bossAnchorMs = (baseAnchorUtcMin + bossOffsetMin) * 60 * 1000;
       const elapsed = ((nowMs - bossAnchorMs) % CYCLE_MS + CYCLE_MS) % CYCLE_MS;
       const remainingMs = CYCLE_MS - elapsed;
@@ -655,7 +645,7 @@
 
       // Compute active servers
       const activeServers = [];
-      OWNER_CONFIG.servers.forEach((srv, index) => {
+      OWNER_CONFIG.SERVERS.forEach((srv, index) => {
         const anchorObj = parseAnchorTime(srv.beaterAnchor);
         if (!anchorObj) return;
 
@@ -820,7 +810,7 @@
     }
 
     function renderUnconfiguredServers() {
-      const unconfigured = OWNER_CONFIG.servers.filter((s) => !parseAnchorTime(s.beaterAnchor));
+      const unconfigured = OWNER_CONFIG.SERVERS.filter((s) => !parseAnchorTime(s.beaterAnchor));
       const section = document.getElementById("unconfigured-section");
       if (unconfigured.length === 0) {
         section.classList.add("hidden");
@@ -1175,41 +1165,12 @@
      * INITIALIZATION & EVENT LISTENERS
      * ----------------------------------------------------------------------- */
     function initApp() {
-      // 0. Apply Site Title, Cycle Badge, Subtitle & Dynamic Table Headers
-      document.title = OWNER_CONFIG.siteTitle;
-      document.getElementById("site-title").textContent = OWNER_CONFIG.siteTitle;
-      document.getElementById("cycle-badge").innerHTML = `
-        <span class="w-1.5 h-1.5 rounded-full bg-sage-600 animate-pulse"></span>
-        Live ${OWNER_CONFIG.cycleMinutes}m Cycle
-      `;
-      document.getElementById("boss-cycle-subtitle").innerHTML = BOSSES
-        .map((b, i) => (i === 0 ? escapeHtml(b.name) : `${escapeHtml(b.name)} (+${b.offsetMin}m)`))
-        .join(" &rarr; ");
-
-      const headRow = document.getElementById("desktop-table-head");
-      headRow.innerHTML = `
-        <th class="py-3.5 px-4 font-semibold">Server</th>
-        <th class="py-3.5 px-4 font-semibold">Next Boss Up</th>
-        ${BOSSES.map((b) => `
-          <th class="py-3.5 px-4 font-semibold">${escapeHtml(b.name)} <span class="text-forest-400 font-normal">(+${b.offsetMin}m)</span></th>
-        `).join("")}
-        <th class="py-3.5 px-4 font-semibold text-right">Join</th>
-      `;
-
-      // 1. Discord & Donation Buttons
-      if (OWNER_CONFIG.discordUrl && OWNER_CONFIG.discordUrl.trim() !== "") {
+      // 1. Discord Button
+      if (OWNER_CONFIG.DISCORD_INVITE_URL && OWNER_CONFIG.DISCORD_INVITE_URL.trim() !== "") {
         const discordBtn = document.getElementById("discord-btn");
-        discordBtn.href = OWNER_CONFIG.discordUrl.trim();
+        discordBtn.href = OWNER_CONFIG.DISCORD_INVITE_URL.trim();
         discordBtn.classList.remove("hidden");
         discordBtn.classList.add("inline-flex");
-      }
-
-      if (OWNER_CONFIG.donationUrl && OWNER_CONFIG.donationUrl.trim() !== "") {
-        const donationWrapper = document.getElementById("donation-wrapper");
-        const donationBtn = document.getElementById("donation-btn");
-        donationBtn.href = OWNER_CONFIG.donationUrl.trim();
-        donationWrapper.classList.remove("hidden");
-        donationWrapper.classList.add("inline-block");
       }
 
       // 2. Populate Timezone Dropdown
@@ -1282,7 +1243,7 @@
       });
 
       // 7. Ambient Music Player Setup
-      const player = new AmbientMusicPlayer(OWNER_CONFIG.playlists);
+      const player = new AmbientMusicPlayer(OWNER_CONFIG.PLAYLISTS);
       const playlistSelect = document.getElementById("playlist-select");
       const playBtn = document.getElementById("music-play-btn");
       const iconPlay = document.getElementById("icon-play");
@@ -1296,7 +1257,7 @@
       const iconVolOff = document.getElementById("icon-vol-off");
       const volumeSlider = document.getElementById("music-volume");
 
-      OWNER_CONFIG.playlists.forEach((pl) => {
+      OWNER_CONFIG.PLAYLISTS.forEach((pl) => {
         const opt = document.createElement("option");
         opt.value = pl.id;
         opt.textContent = pl.name;
