@@ -143,7 +143,7 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
 
     <!-- Header -->
-    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
       <div class="flex items-start sm:items-center gap-3.5">
         <div class="w-11 h-11 rounded-2xl bg-sage-100 border border-matte-border flex items-center justify-center shrink-0">
           <!-- Sword/Boss Crest SVG -->
@@ -191,6 +191,22 @@
         </a>
       </div>
     </header>
+
+    <!-- Announcement / Server Status Notice Banner (editable in OWNER_CONFIG) -->
+    <section id="notice-banner" class="hidden mb-5 rounded-2xl px-4 py-3 bg-sage-100/80 border border-sage-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-forest-900">
+        <span class="w-6 h-6 rounded-lg bg-white border border-sage-200 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+          <svg class="w-3.5 h-3.5 text-sage-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </span>
+        <p class="leading-snug">
+          <span id="notice-text" class="font-medium"></span>
+          <a id="notice-link" href="#" target="_blank" rel="noopener noreferrer"
+             class="ml-1 font-semibold text-sage-700 hover:text-sage-600 underline decoration-sage-300 underline-offset-2 break-all"></a>
+        </p>
+      </div>
+    </section>
 
     <!-- Top Spotlight Card: Next Spawn Across All Servers & Dimensions -->
     <section id="spotlight-card" class="matte-card rounded-2xl p-4 sm:p-5 mb-6 bg-gradient-to-r from-white via-white to-matte-soft">
@@ -388,9 +404,18 @@
       // EST = -5, EDT = -4, CST = -6, PST = -8, UTC = 0
       BASE_UTC_OFFSET: -5,
 
-      // Optional: Paste your anonymous Discord Server Widget invite URL here.
-      // Leave empty ("") to hide the Discord button.
-      DISCORD_INVITE_URL: "",
+      // Top Announcement Banner (leave both "" to hide the banner).
+      NOTICE_TEXT: "Join this server and type in general chat if any servers are down:",
+      NOTICE_LINK_URL: "https://discord.com/invite/sZNGhERs",
+
+      // Header "Join Discord" button URL (leave "" to hide the button).
+      DISCORD_INVITE_URL: "https://discord.com/invite/sZNGhERs",
+
+      // Autoplay Music Setting:
+      // true  = Automatically plays the first playlist on page load (or on the user's
+      //         first click/tap anywhere if their browser blocks instant autoplay).
+      // false = Stays paused until the user clicks Play.
+      AUTOPLAY_MUSIC: true,
 
       // Your 10 Roblox Private Servers (3 dimensions each).
       // - dimensions: 24-hour "HH:MM" Beater anchor time for Dim 1, Dim 2, and Dim 3.
@@ -401,27 +426,27 @@
         {
           name: "Ghoul",
           link: "https://www.roblox.com/share?code=fd58f807b240514299c024c4114d4c54&type=Server",
-          dimensions: { 1: "", 2: "", 3: "12:45" }
+          dimensions: { 1: "12:15", 2: "", 3: "12:18" }
         },
         {
           name: "Garox",
           link: "https://www.roblox.com/share?code=5394a1aef33bd545b038e01596f0f6cd&type=Server",
-          dimensions: { 1: "", 2: "", 3: "12:53" }
+          dimensions: { 1: "12:13", 2: "", 3: "" }
         },
         {
-          name: "Japan",
-          link: "https://www.roblox.com/share?code=c3d8b6caa1ed664daf4fb0d18c1e85b2&type=Server",
-          dimensions: { 1: "", 2: "12:44", 3: "12:48" }
-        },
-        {
-          name: "Jay-Z",
+          name: "Private Server 3",
           link: "",
-          dimensions: { 1: "", 2: "13:17", 3: "" }
+          dimensions: { 1: "15:17", 2: "", 3: "" }
         },
         {
-          name: "Mikeys",
-          link: "https://www.roblox.com/share?code=56e355e142f09141a5eb423d14c5a3cc&type=Server",
-          dimensions: { 1: "", 2: "", 3: "" }
+          name: "Private Server 4",
+          link: "",
+          dimensions: { 1: "15:17", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 5",
+          link: "",
+          dimensions: { 1: "15:17", 2: "", 3: "" }
         },
         {
           name: "Private Server 6",
@@ -450,8 +475,24 @@
         }
       ],
 
-      // Curated Ad-Free Ambient Playlists.
+      // Curated Ad-Free Playlists.
+      // Whichever playlist is FIRST in this list is the default (and auto-plays when AUTOPLAY_MUSIC is true).
+      // TO ADD YOUR OWN MP3 FILES:
+      // 1. Upload your .mp3 files into your GitHub repo (e.g., in an "audio" folder).
+      // 2. Uncomment the "my-mp3-mix" block below and put your file paths (like "audio/song1.mp3").
       PLAYLISTS: [
+        /* UNCOMMENT THIS BLOCK ONCE YOU UPLOAD YOUR MP3 FILES TO GITHUB:
+        {
+          id: "my-mp3-mix",
+          name: "Custom Mix (MP3)",
+          type: "mp3",
+          description: "Custom MP3 tracks",
+          tracks: [
+            { title: "Track 1", url: "audio/track1.mp3" },
+            { title: "Track 2", url: "audio/track2.mp3" }
+          ]
+        },
+        */
         {
           id: "sage-breeze",
           name: "Sage Breeze (Warm Pads)",
@@ -473,18 +514,6 @@
           mode: "lofi",
           description: "Mellow lo-fi chord progressions"
         }
-        /* Example Custom MP3 Playlist:
-        ,{
-          id: "my-custom-mix",
-          name: "My Custom Mix (MP3)",
-          type: "mp3",
-          description: "Curated MP3 tracks",
-          tracks: [
-            { title: "Track 1", url: "https://example.com/audio/track1.mp3" },
-            { title: "Track 2", url: "https://example.com/audio/track2.mp3" }
-          ]
-        }
-        */
       ]
     };
     /* =======================================================================
@@ -501,7 +530,7 @@
       { key: "admin",     name: "Admin",      offsetMin: 30, color: "text-terracotta-700" }
     ];
 
-    const CYCLE_MS = 40 * 60 * 1000; // 40 minutes in milliseconds
+    const CYCLE_MS = 40 * 60 * 1000;
 
     const TIMEZONES = [
       { label: "Auto (Local Timezone)", value: "AUTO" },
@@ -587,7 +616,6 @@
           3: srv.dimensions[3] || ""
         };
       }
-      // Graceful fallback if someone uses the old single beaterAnchor format
       return { 1: srv.beaterAnchor || "", 2: "", 3: "" };
     }
 
@@ -701,7 +729,6 @@
 
           const nextBoss = bossData.reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min), bossData[0]);
 
-          // Check 60-second alert chime per dimension
           if (state.chimeEnabled) {
             bossData.forEach((b) => {
               const remSec = Math.ceil(b.remainingMs / 1000);
@@ -720,12 +747,10 @@
         const activeDims = dimResults.filter((d) => d.active);
         if (activeDims.length === 0) return;
 
-        // Soonest boss overall across all active dimensions of this server
         const serverNextBoss = activeDims
           .map((d) => d.nextBoss)
           .reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min));
 
-        // Soonest spawn of each boss across active dimensions (for collapsed summary row)
         const soonestByBoss = BOSSES.map((boss) => {
           const candidates = activeDims.map((d) => d.bosses.find((b) => b.key === boss.key));
           return candidates.reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min), candidates[0]);
@@ -750,7 +775,6 @@
       } else {
         state.expandedServers.add(serverIndex);
       }
-      // Toggle visibility in-place immediately for crisp response without waiting for next tick
       const isExpanded = state.expandedServers.has(serverIndex);
 
       document.querySelectorAll(`[data-dim-row="${serverIndex}"]`).forEach((row) => {
@@ -772,7 +796,6 @@
     }
 
     function buildStructure(sortedServers) {
-      // Desktop Table Skeleton (includes hidden/visible dimension sub-rows so clicks are never lost!)
       const tbody = document.getElementById("desktop-table-body");
       tbody.innerHTML = sortedServers.map((srv) => {
         const idx = srv.originalIndex;
@@ -865,7 +888,6 @@
         `;
       }).join("");
 
-      // Mobile Cards Skeleton
       const mobileContainer = document.getElementById("mobile-cards-container");
       mobileContainer.innerHTML = sortedServers.map((srv) => {
         const idx = srv.originalIndex;
@@ -941,7 +963,6 @@
     function updateDashboard(forceRebuild = false) {
       const nowMs = Date.now();
 
-      // Update live header clock
       document.getElementById("live-clock").textContent = formatClockTime(nowMs, true);
       document.getElementById("live-tz-label").textContent =
         state.selectedTimeZone === "AUTO"
@@ -950,7 +971,6 @@
 
       const activeServers = computeAllServerData(nowMs);
 
-      // Global Spotlight (soonest across all servers & dimensions)
       const dimBadgeEl = document.getElementById("spotlight-dim");
       if (activeServers.length > 0) {
         const globalNext = activeServers.reduce(
@@ -980,7 +1000,6 @@
         document.getElementById("spotlight-action").innerHTML = "";
       }
 
-      // Sort servers
       const sortedServers = [...activeServers];
       if (state.sortMode === "soonest") {
         sortedServers.sort((a, b) => a.nextBoss.remainingMs - b.nextBoss.remainingMs);
@@ -988,20 +1007,17 @@
         sortedServers.sort((a, b) => a.originalIndex - b.originalIndex);
       }
 
-      // Only rebuild DOM structure when order changes or forced (prevents swallowed clicks!)
       const orderKey = sortedServers.map((s) => s.originalIndex).join(",");
       if (forceRebuild || orderKey !== state.lastRenderedOrderKey) {
         state.lastRenderedOrderKey = orderKey;
         buildStructure(sortedServers);
       }
 
-      // Update live text & highlight classes in-place
       sortedServers.forEach((srv) => {
         const idx = srv.originalIndex;
         const nb = srv.nextBoss;
         const nbImminent = nb.remainingMs < 120000;
 
-        // Desktop: Server Next Boss Badge
         const nextBadge = document.querySelector(`[data-srv="${idx}"][data-next-badge]`);
         const nextDot = document.querySelector(`[data-srv="${idx}"][data-next-dot]`);
         const nextText = document.querySelector(`[data-srv="${idx}"][data-next-text]`);
@@ -1015,7 +1031,6 @@
           nextText.textContent = `${nb.name} • Dim ${nb.dimNum}`;
         }
 
-        // Desktop: Server Summary Boss Columns
         srv.soonestByBoss.forEach((b) => {
           const imminent = b.remainingMs < 120000;
           const isNext = b.key === nb.key && b.dimNum === nb.dimNum;
@@ -1036,7 +1051,6 @@
           }
         });
 
-        // Mobile: Card Header Next Boss
         const mNextBoss = document.querySelector(`[data-msrv="${idx}"][data-mnext-boss]`);
         const mNextTime = document.querySelector(`[data-msrv="${idx}"][data-mnext-time]`);
         if (mNextBoss) {
@@ -1048,7 +1062,6 @@
           mNextTime.className = `font-mono text-xs mt-1 tabular-nums ${nbImminent ? 'text-terracotta-600 font-semibold' : 'text-forest-600'}`;
         }
 
-        // Desktop & Mobile: Per-Dimension Sub-Rows
         srv.activeDims.forEach((dim) => {
           const d = dim.dimNum;
           const dnb = dim.nextBoss;
@@ -1074,7 +1087,6 @@
             const imminent = b.remainingMs < 120000;
             const isDimNext = b.key === dnb.key;
 
-            // Desktop dim cell
             const dTimeEl = document.querySelector(`[data-srv="${idx}"][data-dim="${d}"][data-dim-boss-time="${b.key}"]`);
             const dCdEl = document.querySelector(`[data-srv="${idx}"][data-dim="${d}"][data-dim-boss-cd="${b.key}"]`);
             if (dTimeEl) dTimeEl.textContent = formatClockTime(b.nextSpawnMs);
@@ -1089,7 +1101,6 @@
               }`;
             }
 
-            // Mobile dim row
             const mRowEl = document.querySelector(`[data-msrv="${idx}"][data-mdim="${d}"][data-mboss-row="${b.key}"]`);
             const mTimeEl = document.querySelector(`[data-msrv="${idx}"][data-mdim="${d}"][data-mboss-time="${b.key}"]`);
             const mCdEl = document.querySelector(`[data-msrv="${idx}"][data-mdim="${d}"][data-mboss-cd="${b.key}"]`);
@@ -1135,16 +1146,18 @@
     }
 
     /* -----------------------------------------------------------------------
-     * AD-FREE AMBIENT MUSIC ENGINE (Web Audio API + Direct MP3 Support)
+     * AD-FREE AMBIENT MUSIC ENGINE (Web Audio API + Direct MP3 + Autoplay)
      * ----------------------------------------------------------------------- */
     class AmbientMusicPlayer {
-      constructor(playlists) {
+      constructor(playlists, onStateChange) {
         this.playlists = playlists;
+        this.onStateChange = onStateChange || (() => {});
         this.currentPlaylist = playlists[0];
         this.currentTrackIndex = 0;
         this.isPlaying = false;
         this.isMuted = false;
         this.volume = 0.45;
+        this.awaitingInteraction = false;
 
         this.ctx = null;
         this.masterGain = null;
@@ -1155,7 +1168,9 @@
         this.audioEl.crossOrigin = "anonymous";
         this.audioEl.addEventListener("ended", () => this.nextTrack());
         this.audioEl.addEventListener("error", () => {
-          showToast("Could not load MP3 track. Check the track URL.", "alert");
+          this.isPlaying = false;
+          this.onStateChange();
+          showToast("Could not load MP3 track. Check the file path or URL.", "alert");
         });
       }
 
@@ -1168,8 +1183,9 @@
           this.masterGain.connect(this.ctx.destination);
         }
         if (this.ctx.state === "suspended") {
-          this.ctx.resume();
+          return this.ctx.resume();
         }
+        return Promise.resolve();
       }
 
       setVolume(vol) {
@@ -1198,9 +1214,11 @@
         if (wasPlaying) {
           this.play();
         }
+        this.onStateChange();
       }
 
       togglePlay() {
+        this.awaitingInteraction = false;
         if (this.isPlaying) {
           this.pause();
         } else {
@@ -1209,34 +1227,68 @@
         return this.isPlaying;
       }
 
-      play() {
-        this.isPlaying = true;
+      async play(isAutoplay = false) {
         if (this.currentPlaylist.type === "mp3") {
           this.stopWebAudio();
           const tracks = this.currentPlaylist.tracks || [];
           if (tracks.length === 0) {
-            showToast("No MP3 tracks configured in this playlist.", "alert");
+            if (!isAutoplay) showToast("No MP3 tracks configured in this playlist.", "alert");
             this.isPlaying = false;
-            return;
+            this.onStateChange();
+            return false;
           }
           const track = tracks[this.currentTrackIndex % tracks.length];
-          if (this.audioEl.src !== track.url) {
+          const resolvedUrl = new URL(track.url, window.location.href).href;
+          if (this.audioEl.src !== resolvedUrl) {
             this.audioEl.src = track.url;
           }
           this.audioEl.volume = this.isMuted ? 0 : this.volume;
-          this.audioEl.play().catch(() => {
-            showToast("Click Play again to start audio.", "info");
-          });
+          try {
+            await this.audioEl.play();
+            this.isPlaying = true;
+            this.awaitingInteraction = false;
+            this.onStateChange();
+            return true;
+          } catch (err) {
+            this.isPlaying = false;
+            if (isAutoplay) {
+              this.awaitingInteraction = true;
+            } else {
+              showToast("Click Play again to start audio.", "info");
+            }
+            this.onStateChange();
+            return false;
+          }
         } else {
           this.audioEl.pause();
-          this.startWebAudio(this.currentPlaylist.mode);
+          try {
+            await this.initWebAudio();
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.isPlaying = false;
+              if (isAutoplay) this.awaitingInteraction = true;
+              this.onStateChange();
+              return false;
+            }
+            this.isPlaying = true;
+            this.awaitingInteraction = false;
+            this.startWebAudio(this.currentPlaylist.mode);
+            this.onStateChange();
+            return true;
+          } catch (err) {
+            this.isPlaying = false;
+            if (isAutoplay) this.awaitingInteraction = true;
+            this.onStateChange();
+            return false;
+          }
         }
       }
 
       pause() {
         this.isPlaying = false;
+        this.awaitingInteraction = false;
         this.audioEl.pause();
         this.stopWebAudio();
+        this.onStateChange();
       }
 
       stopAll(resetPlaying = true) {
@@ -1251,6 +1303,7 @@
         if (len === 0) return;
         this.currentTrackIndex = (this.currentTrackIndex + 1) % len;
         if (this.isPlaying) this.play();
+        else this.onStateChange();
       }
 
       prevTrack() {
@@ -1259,10 +1312,17 @@
         if (len === 0) return;
         this.currentTrackIndex = (this.currentTrackIndex - 1 + len) % len;
         if (this.isPlaying) this.play();
+        else this.onStateChange();
       }
 
       getNowPlayingText() {
         if (!this.isPlaying) {
+          if (this.awaitingInteraction) {
+            return {
+              title: this.currentPlaylist.name,
+              subtitle: "Click anywhere to start audio"
+            };
+          }
           return {
             title: "Ambient Audio Paused",
             subtitle: `${this.currentPlaylist.description} • Click Play`
@@ -1303,7 +1363,6 @@
       }
 
       startWebAudio(mode) {
-        this.initWebAudio();
         this.stopWebAudio();
 
         const now = this.ctx.currentTime;
@@ -1463,7 +1522,22 @@
      * INITIALIZATION & EVENT LISTENERS
      * ----------------------------------------------------------------------- */
     function initApp() {
-      // 1. Discord Button
+      // 1. Notice Banner & Discord Button
+      if ((OWNER_CONFIG.NOTICE_TEXT && OWNER_CONFIG.NOTICE_TEXT.trim() !== "") ||
+          (OWNER_CONFIG.NOTICE_LINK_URL && OWNER_CONFIG.NOTICE_LINK_URL.trim() !== "")) {
+        const banner = document.getElementById("notice-banner");
+        const noticeText = document.getElementById("notice-text");
+        const noticeLink = document.getElementById("notice-link");
+        noticeText.textContent = OWNER_CONFIG.NOTICE_TEXT || "";
+        if (OWNER_CONFIG.NOTICE_LINK_URL && OWNER_CONFIG.NOTICE_LINK_URL.trim() !== "") {
+          noticeLink.href = OWNER_CONFIG.NOTICE_LINK_URL.trim();
+          noticeLink.textContent = OWNER_CONFIG.NOTICE_LINK_URL.trim();
+        } else {
+          noticeLink.classList.add("hidden");
+        }
+        banner.classList.remove("hidden");
+      }
+
       if (OWNER_CONFIG.DISCORD_INVITE_URL && OWNER_CONFIG.DISCORD_INVITE_URL.trim() !== "") {
         const discordBtn = document.getElementById("discord-btn");
         discordBtn.href = OWNER_CONFIG.DISCORD_INVITE_URL.trim();
@@ -1552,8 +1626,7 @@
         document.getElementById("unconfigured-chevron").classList.toggle("rotate-180", state.unconfiguredOpen);
       });
 
-      // 8. Ambient Music Player Setup
-      const player = new AmbientMusicPlayer(OWNER_CONFIG.PLAYLISTS);
+      // 8. Ambient Music Player Setup + Autoplay
       const playlistSelect = document.getElementById("playlist-select");
       const playBtn = document.getElementById("music-play-btn");
       const iconPlay = document.getElementById("icon-play");
@@ -1567,14 +1640,9 @@
       const iconVolOff = document.getElementById("icon-vol-off");
       const volumeSlider = document.getElementById("music-volume");
 
-      OWNER_CONFIG.PLAYLISTS.forEach((pl) => {
-        const opt = document.createElement("option");
-        opt.value = pl.id;
-        opt.textContent = pl.name;
-        playlistSelect.appendChild(opt);
-      });
-
+      let player = null;
       const syncMusicUI = () => {
+        if (!player) return;
         const info = player.getNowPlayingText();
         nowPlayingEl.textContent = info.title;
         subtitleEl.textContent = info.subtitle;
@@ -1591,7 +1659,17 @@
         mp3Controls.classList.toggle("flex", isMp3);
       };
 
-      playBtn.addEventListener("click", () => {
+      player = new AmbientMusicPlayer(OWNER_CONFIG.PLAYLISTS, syncMusicUI);
+
+      OWNER_CONFIG.PLAYLISTS.forEach((pl) => {
+        const opt = document.createElement("option");
+        opt.value = pl.id;
+        opt.textContent = pl.name;
+        playlistSelect.appendChild(opt);
+      });
+
+      playBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
         player.togglePlay();
         syncMusicUI();
       });
@@ -1622,6 +1700,25 @@
       });
 
       syncMusicUI();
+
+      // Autoplay attempt (with automatic first-click fallback for browsers that block unmuted autoplay)
+      if (OWNER_CONFIG.AUTOPLAY_MUSIC) {
+        player.play(true).then((started) => {
+          if (!started && player.awaitingInteraction) {
+            const unlockAutoplay = (e) => {
+              // Don't hijack if the user clicked the Play/Pause button itself
+              if (e.target && e.target.closest && e.target.closest("#music-play-btn")) return;
+              if (player.awaitingInteraction && !player.isPlaying) {
+                player.play(false);
+              }
+              document.removeEventListener("pointerdown", unlockAutoplay);
+              document.removeEventListener("keydown", unlockAutoplay);
+            };
+            document.addEventListener("pointerdown", unlockAutoplay);
+            document.addEventListener("keydown", unlockAutoplay);
+          }
+        });
+      }
 
       // 9. Start Live 1-Second Loop
       updateDashboard(true);
