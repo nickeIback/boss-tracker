@@ -136,7 +136,7 @@
 </head>
 <body class="min-h-screen pb-28 selection:bg-sage-200 selection:text-forest-900">
 
-  <!-- Toast / Status Notification Container (replaces alert()) -->
+  <!-- Toast / Status Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Main Wrapper -->
@@ -159,7 +159,7 @@
             </h1>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-700 border border-sage-200">
               <span class="w-1.5 h-1.5 rounded-full bg-sage-600 animate-pulse"></span>
-              Live 40m Cycle
+              Live 40m Cycle &bull; 3 Dimensions
             </span>
           </div>
           <p class="text-xs sm:text-sm text-forest-600 mt-0.5">
@@ -192,7 +192,7 @@
       </div>
     </header>
 
-    <!-- Top Spotlight Card: Next Spawn Across All Servers -->
+    <!-- Top Spotlight Card: Next Spawn Across All Servers & Dimensions -->
     <section id="spotlight-card" class="matte-card rounded-2xl p-4 sm:p-5 mb-6 bg-gradient-to-r from-white via-white to-matte-soft">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="flex items-center gap-3.5">
@@ -203,10 +203,11 @@
           </div>
           <div>
             <div class="text-xs font-semibold uppercase tracking-wider text-sage-600">Next Spawn Across All Servers</div>
-            <div class="flex items-baseline gap-2 flex-wrap mt-0.5">
+            <div class="flex items-center gap-2 flex-wrap mt-0.5">
               <span id="spotlight-boss" class="text-xl sm:text-2xl font-extrabold text-forest-900">--</span>
               <span class="text-forest-600 text-sm">in</span>
               <span id="spotlight-server" class="text-base sm:text-lg font-semibold text-sage-700">--</span>
+              <span id="spotlight-dim" class="hidden inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-sage-100 text-sage-700 border border-sage-200">Dim --</span>
             </div>
           </div>
         </div>
@@ -270,7 +271,7 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-matte-border bg-matte-soft text-xs uppercase tracking-wider text-forest-600">
-              <th class="py-3.5 px-4 font-semibold">Server</th>
+              <th class="py-3.5 px-4 font-semibold">Server <span class="text-forest-400 font-normal normal-case">(Click arrow for dims)</span></th>
               <th class="py-3.5 px-4 font-semibold">Next Boss Up</th>
               <th class="py-3.5 px-4 font-semibold">Beater <span class="text-forest-400 font-normal">(+0m)</span></th>
               <th class="py-3.5 px-4 font-semibold">Gleam Eyes <span class="text-forest-400 font-normal">(+10m)</span></th>
@@ -280,7 +281,7 @@
             </tr>
           </thead>
           <tbody id="desktop-table-body" class="divide-y divide-matte-border text-sm">
-            <!-- Populated dynamically every second -->
+            <!-- Populated dynamically -->
           </tbody>
         </table>
       </div>
@@ -288,7 +289,7 @@
 
     <!-- Mobile / Tablet Card View (hidden on lg+) -->
     <section id="mobile-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:hidden mb-6">
-      <!-- Populated dynamically every second -->
+      <!-- Populated dynamically -->
     </section>
 
     <!-- Unconfigured / Coming Soon Servers Collapsible Section -->
@@ -320,11 +321,9 @@
           <div class="flex items-center gap-2.5">
             <button id="music-play-btn" type="button" aria-label="Play or pause ambient music"
                     class="w-10 h-10 rounded-full bg-sage-600 hover:bg-sage-700 text-white flex items-center justify-center shadow-sm transition shrink-0">
-              <!-- Play Icon -->
               <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
-              <!-- Pause Icon -->
               <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
               </svg>
@@ -390,31 +389,68 @@
       BASE_UTC_OFFSET: -5,
 
       // Optional: Paste your anonymous Discord Server Widget invite URL here.
-      // Example: "https://discord.com/invite/abc12345"
       // Leave empty ("") to hide the Discord button.
       DISCORD_INVITE_URL: "",
 
-      // Your 10 Roblox Private Servers.
-      // - beaterAnchor: 24-hour "HH:MM" time when Beater spawns (in BASE_UTC_OFFSET).
-      //   Leave "" to tuck the server into the "Unconfigured / Coming Soon" section.
-      // - link: Paste your Roblox private server URL (e.g., "https://www.roblox.com/share?code=...").
-      //   Leave "" to show a "Link coming soon" placeholder button.
+      // Your 10 Roblox Private Servers (3 dimensions each).
+      // - dimensions: 24-hour "HH:MM" Beater anchor time for Dim 1, Dim 2, and Dim 3.
+      //   Leave any dimension "" if no bosses spawn there (void).
+      //   If ALL 3 dimensions are "", the server goes into "Unconfigured / Coming Soon".
+      // - link: Paste your Roblox private server URL, or leave "" for "Link coming soon".
       SERVERS: [
-        { name: "Japan 2",  beaterAnchor: "12:44", link: "https://www.roblox.com/share?code=c3d8b6caa1ed664daf4fb0d18c1e85b2&type=Server" },
-        { name: "Garox",  beaterAnchor: "12:13", link: "https://www.roblox.com/share?code=5394a1aef33bd545b038e01596f0f6cd&type=Server" },
-        { name: "Private Server 3",  beaterAnchor: "15:17", link: "" },
-        { name: "Private Server 4",  beaterAnchor: "15:17", link: "" },
-        { name: "Private Server 5",  beaterAnchor: "15:17", link: "" },
-        { name: "Private Server 6",  beaterAnchor: "",      link: "" },
-        { name: "Private Server 7",  beaterAnchor: "",      link: "" },
-        { name: "Private Server 8",  beaterAnchor: "",      link: "" },
-        { name: "Private Server 9",  beaterAnchor: "",      link: "" },
-        { name: "Private Server 10", beaterAnchor: "",      link: "" }
+        {
+          name: "Ghoul",
+          link: "https://www.roblox.com/share?code=fd58f807b240514299c024c4114d4c54&type=Server",
+          dimensions: { 1: "12:15", 2: "", 3: "12:18" }
+        },
+        {
+          name: "Garox",
+          link: "https://www.roblox.com/share?code=5394a1aef33bd545b038e01596f0f6cd&type=Server",
+          dimensions: { 1: "12:13", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 3",
+          link: "",
+          dimensions: { 1: "15:17", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 4",
+          link: "",
+          dimensions: { 1: "15:17", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 5",
+          link: "",
+          dimensions: { 1: "15:17", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 6",
+          link: "",
+          dimensions: { 1: "", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 7",
+          link: "",
+          dimensions: { 1: "", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 8",
+          link: "",
+          dimensions: { 1: "", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 9",
+          link: "",
+          dimensions: { 1: "", 2: "", 3: "" }
+        },
+        {
+          name: "Private Server 10",
+          link: "",
+          dimensions: { 1: "", 2: "", 3: "" }
+        }
       ],
 
       // Curated Ad-Free Ambient Playlists.
-      // Built-in "webaudio" playlists work immediately with zero external files.
-      // You can also add "mp3" playlists with direct .mp3 / .ogg URLs (e.g., hosted in your GitHub repo).
       PLAYLISTS: [
         {
           id: "sage-breeze",
@@ -437,7 +473,7 @@
           mode: "lofi",
           description: "Mellow lo-fi chord progressions"
         }
-        /* Example Custom MP3 Playlist (uncomment and add your direct MP3/OGG URLs):
+        /* Example Custom MP3 Playlist:
         ,{
           id: "my-custom-mix",
           name: "My Custom Mix (MP3)",
@@ -455,6 +491,8 @@
      * END OF OWNER CONFIGURATION
      * ======================================================================= */
 
+    const DIMENSIONS = [1, 2, 3];
+
     // Boss definitions (40-minute repeating cycle, 10 minutes apart)
     const BOSSES = [
       { key: "beater",    name: "Beater",     offsetMin: 0,  color: "text-sage-700" },
@@ -465,7 +503,6 @@
 
     const CYCLE_MS = 40 * 60 * 1000; // 40 minutes in milliseconds
 
-    // Common viewer timezones
     const TIMEZONES = [
       { label: "Auto (Local Timezone)", value: "AUTO" },
       { label: "HST — Hawaii (UTC-10)", value: "Pacific/Honolulu" },
@@ -497,7 +534,9 @@
       use24Hour: false,
       sortMode: "order", // "order" | "soonest"
       chimeEnabled: false,
-      alertedKeys: new Set(), // prevents duplicate chimes for the same spawn window
+      alertedKeys: new Set(),
+      expandedServers: new Set(),
+      lastRenderedOrderKey: "",
       unconfiguredOpen: false
     };
 
@@ -511,7 +550,9 @@
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
-      const borderCol = type === "alert" ? "border-terracotta-200 bg-terracotta-50 text-terracotta-700" : "border-matte-border bg-white text-forest-900";
+      const borderCol = type === "alert"
+        ? "border-terracotta-200 bg-terracotta-50 text-terracotta-700"
+        : "border-matte-border bg-white text-forest-900";
       toast.className = `pointer-events-auto border ${borderCol} rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium shadow-md transition-all duration-300 opacity-0 translate-y-2`;
       toast.textContent = message;
       container.appendChild(toast);
@@ -538,12 +579,23 @@
       return { hours, minutes };
     }
 
-    /**
-     * Calculates the exact next respawn timestamp and remaining milliseconds
-     * for a boss on a 40-minute repeating cycle.
-     * Because 1440 min (24h) is an exact multiple of 40 min (36 cycles/day),
-     * modulo arithmetic from UTC epoch aligns cleanly across all midnight rollovers.
-     */
+    function getServerDimensions(srv) {
+      if (srv.dimensions && typeof srv.dimensions === "object") {
+        return {
+          1: srv.dimensions[1] || "",
+          2: srv.dimensions[2] || "",
+          3: srv.dimensions[3] || ""
+        };
+      }
+      // Graceful fallback if someone uses the old single beaterAnchor format
+      return { 1: srv.beaterAnchor || "", 2: "", 3: "" };
+    }
+
+    function hasAnyActiveDimension(srv) {
+      const dims = getServerDimensions(srv);
+      return DIMENSIONS.some((d) => !!parseAnchorTime(dims[d]));
+    }
+
     function computeBossTimer(anchorObj, bossOffsetMin, nowMs) {
       const baseAnchorUtcMin = (anchorObj.hours * 60 + anchorObj.minutes) - (OWNER_CONFIG.BASE_UTC_OFFSET * 60);
       const bossAnchorMs = (baseAnchorUtcMin + bossOffsetMin) * 60 * 1000;
@@ -594,7 +646,7 @@
         if (chimeCtx.state === "suspended") chimeCtx.resume();
 
         const now = chimeCtx.currentTime;
-        const freqs = [587.33, 880.0]; // D5 -> A5 gentle fifth chime
+        const freqs = [587.33, 880.0];
         freqs.forEach((freq, idx) => {
           const osc = chimeCtx.createOscillator();
           const gain = chimeCtx.createGain();
@@ -610,13 +662,11 @@
           osc.start(now + idx * 0.14);
           osc.stop(now + idx * 0.14 + 0.95);
         });
-      } catch (e) {
-        // Ignore audio errors if blocked
-      }
+      } catch (e) {}
     }
 
     /* -----------------------------------------------------------------------
-     * RENDERING ENGINE (Runs every 1 second)
+     * DATA COMPUTATION & RENDERING ENGINE
      * ----------------------------------------------------------------------- */
     function renderJoinButton(link, compact = false) {
       if (link && link.trim() !== "") {
@@ -633,7 +683,262 @@
               </span>`;
     }
 
-    function updateDashboard() {
+    function computeAllServerData(nowMs) {
+      const activeServers = [];
+
+      OWNER_CONFIG.SERVERS.forEach((srv, index) => {
+        const dimsMap = getServerDimensions(srv);
+        const dimResults = DIMENSIONS.map((dimNum) => {
+          const anchorObj = parseAnchorTime(dimsMap[dimNum]);
+          if (!anchorObj) {
+            return { dimNum, active: false, bosses: [], nextBoss: null };
+          }
+
+          const bossData = BOSSES.map((boss) => {
+            const { remainingMs, nextSpawnMs } = computeBossTimer(anchorObj, boss.offsetMin, nowMs);
+            return { ...boss, dimNum, remainingMs, nextSpawnMs };
+          });
+
+          const nextBoss = bossData.reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min), bossData[0]);
+
+          // Check 60-second alert chime per dimension
+          if (state.chimeEnabled) {
+            bossData.forEach((b) => {
+              const remSec = Math.ceil(b.remainingMs / 1000);
+              const spawnKey = `${srv.name}-dim${dimNum}-${b.key}-${Math.floor(b.nextSpawnMs / 60000)}`;
+              if (remSec <= 60 && remSec >= 55 && !state.alertedKeys.has(spawnKey)) {
+                state.alertedKeys.add(spawnKey);
+                playAlertChime();
+                showToast(`${b.name} spawning in ${srv.name} (Dim ${dimNum}) in < 1 minute!`, "alert");
+              }
+            });
+          }
+
+          return { dimNum, active: true, bosses: bossData, nextBoss };
+        });
+
+        const activeDims = dimResults.filter((d) => d.active);
+        if (activeDims.length === 0) return;
+
+        // Soonest boss overall across all active dimensions of this server
+        const serverNextBoss = activeDims
+          .map((d) => d.nextBoss)
+          .reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min));
+
+        // Soonest spawn of each boss across active dimensions (for collapsed summary row)
+        const soonestByBoss = BOSSES.map((boss) => {
+          const candidates = activeDims.map((d) => d.bosses.find((b) => b.key === boss.key));
+          return candidates.reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min), candidates[0]);
+        });
+
+        activeServers.push({
+          ...srv,
+          originalIndex: index,
+          dimResults,
+          activeDims,
+          nextBoss: serverNextBoss,
+          soonestByBoss
+        });
+      });
+
+      return activeServers;
+    }
+
+    function toggleServerExpand(serverIndex) {
+      if (state.expandedServers.has(serverIndex)) {
+        state.expandedServers.delete(serverIndex);
+      } else {
+        state.expandedServers.add(serverIndex);
+      }
+      // Toggle visibility in-place immediately for crisp response without waiting for next tick
+      const isExpanded = state.expandedServers.has(serverIndex);
+
+      document.querySelectorAll(`[data-dim-row="${serverIndex}"]`).forEach((row) => {
+        row.classList.toggle("hidden", !isExpanded);
+      });
+      document.querySelectorAll(`[data-chevron="${serverIndex}"]`).forEach((svg) => {
+        svg.classList.toggle("rotate-180", isExpanded);
+        svg.classList.toggle("text-sage-700", isExpanded);
+      });
+      const mobilePanel = document.querySelector(`[data-mobile-dims="${serverIndex}"]`);
+      if (mobilePanel) {
+        mobilePanel.classList.toggle("hidden", !isExpanded);
+      }
+      const mobileLabel = document.querySelector(`[data-mobile-toggle-label="${serverIndex}"]`);
+      if (mobileLabel) {
+        const activeText = mobileLabel.getAttribute("data-active-dims") || "";
+        mobileLabel.textContent = isExpanded ? "Hide Dimensions" : `View Dimensions (Active: Dim ${activeText})`;
+      }
+    }
+
+    function buildStructure(sortedServers) {
+      // Desktop Table Skeleton (includes hidden/visible dimension sub-rows so clicks are never lost!)
+      const tbody = document.getElementById("desktop-table-body");
+      tbody.innerHTML = sortedServers.map((srv) => {
+        const idx = srv.originalIndex;
+        const isExpanded = state.expandedServers.has(idx);
+        const activeDimNums = srv.activeDims.map((d) => d.dimNum).join(", ");
+
+        const bossCells = BOSSES.map((boss) => `
+          <td class="py-3.5 px-4 align-middle">
+            <div class="flex items-center gap-1.5">
+              <span data-srv="${idx}" data-boss-time="${boss.key}" class="font-mono text-sm font-semibold text-forest-900 tabular-nums">--:--</span>
+              <span data-srv="${idx}" data-boss-dim="${boss.key}" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-matte-soft text-forest-600 border border-matte-border">D-</span>
+            </div>
+            <div class="mt-1">
+              <span data-srv="${idx}" data-boss-cd="${boss.key}" class="inline-block font-mono text-xs tabular-nums px-2 py-0.5 rounded-md text-forest-600">--m --s left</span>
+            </div>
+          </td>
+        `).join("");
+
+        const dimRows = srv.dimResults.map((dim) => {
+          const d = dim.dimNum;
+          if (!dim.active) {
+            return `
+              <tr data-dim-row="${idx}" class="${isExpanded ? '' : 'hidden'} bg-matte-soft/60 text-xs">
+                <td class="py-2.5 pl-12 pr-4 font-semibold text-forest-400 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-matte-border"></span>
+                    Dimension ${d}
+                  </span>
+                </td>
+                <td colspan="6" class="py-2.5 px-4 text-forest-400 italic">No active spawns (void)</td>
+              </tr>
+            `;
+          }
+
+          const dimBossCells = BOSSES.map((boss) => `
+            <td class="py-2.5 px-4 align-middle">
+              <div data-srv="${idx}" data-dim="${d}" data-dim-boss-time="${boss.key}" class="font-mono text-xs font-semibold text-forest-900 tabular-nums">--:--</div>
+              <div class="mt-0.5">
+                <span data-srv="${idx}" data-dim="${d}" data-dim-boss-cd="${boss.key}" class="inline-block font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded text-forest-600">--m --s left</span>
+              </div>
+            </td>
+          `).join("");
+
+          return `
+            <tr data-dim-row="${idx}" class="${isExpanded ? '' : 'hidden'} bg-matte-soft/60 hover:bg-matte-tint/45 transition text-xs">
+              <td class="py-2.5 pl-12 pr-4 font-semibold text-forest-900 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>
+                  Dimension ${d}
+                </span>
+              </td>
+              <td class="py-2.5 px-4 whitespace-nowrap">
+                <span data-srv="${idx}" data-dim="${d}" data-dim-next-badge class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white text-sage-700 border border-sage-200">--</span>
+              </td>
+              ${dimBossCells}
+              <td class="py-2.5 px-4 text-right text-[11px] text-forest-400 whitespace-nowrap">Dim ${d}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-matte-soft/60 transition">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <button type="button" data-toggle-server="${idx}"
+                      class="group inline-flex items-center gap-2.5 text-left focus:outline-none cursor-pointer">
+                <span class="w-7 h-7 rounded-lg bg-matte-soft border border-matte-border group-hover:border-sage-400 group-hover:bg-sage-100 flex items-center justify-center transition">
+                  <svg data-chevron="${idx}" class="w-3.5 h-3.5 text-forest-600 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-sage-700' : ''}"
+                       fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </span>
+                <div>
+                  <div class="font-semibold text-forest-900 group-hover:text-sage-700 transition">${escapeHtml(srv.name)}</div>
+                  <div class="text-[11px] text-forest-400">Active: Dim ${activeDimNums}</div>
+                </div>
+              </button>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span data-srv="${idx}" data-next-badge class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-sage-100 text-sage-700 border border-sage-200">
+                <span data-srv="${idx}" data-next-dot class="w-1.5 h-1.5 rounded-full bg-sage-600"></span>
+                <span data-srv="${idx}" data-next-text>--</span>
+              </span>
+            </td>
+            ${bossCells}
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              ${renderJoinButton(srv.link, true)}
+            </td>
+          </tr>
+          ${dimRows}
+        `;
+      }).join("");
+
+      // Mobile Cards Skeleton
+      const mobileContainer = document.getElementById("mobile-cards-container");
+      mobileContainer.innerHTML = sortedServers.map((srv) => {
+        const idx = srv.originalIndex;
+        const isExpanded = state.expandedServers.has(idx);
+        const activeDimNums = srv.activeDims.map((d) => d.dimNum).join(", ");
+
+        const dimPanels = srv.dimResults.map((dim) => {
+          const d = dim.dimNum;
+          if (!dim.active) {
+            return `
+              <div class="rounded-xl px-3 py-2 bg-matte-soft/70 border border-matte-border/60 flex items-center justify-between">
+                <span class="text-xs font-semibold text-forest-400">Dimension ${d}</span>
+                <span class="text-xs text-forest-400 italic">No active spawns</span>
+              </div>
+            `;
+          }
+
+          const bossItems = BOSSES.map((boss) => `
+            <div data-msrv="${idx}" data-mdim="${d}" data-mboss-row="${boss.key}"
+                 class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-white border border-matte-border/70">
+              <div>
+                <span class="text-xs font-semibold ${boss.color}">${boss.name}</span>
+                <span data-msrv="${idx}" data-mdim="${d}" data-mboss-time="${boss.key}" class="font-mono text-[11px] text-forest-600 ml-1.5 tabular-nums">--:--</span>
+              </div>
+              <span data-msrv="${idx}" data-mdim="${d}" data-mboss-cd="${boss.key}" class="font-mono text-[11px] font-semibold tabular-nums text-forest-600">--m --s left</span>
+            </div>
+          `).join("");
+
+          return `
+            <div class="rounded-xl p-2.5 bg-matte-soft border border-matte-border/80 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between px-0.5">
+                <span class="text-xs font-bold text-forest-900">Dimension ${d}</span>
+                <span data-msrv="${idx}" data-mdim="${d}" data-mdim-next class="text-[11px] font-semibold text-sage-700">Next: --</span>
+              </div>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${bossItems}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="matte-card rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-base font-bold text-forest-900 truncate">${escapeHtml(srv.name)}</h3>
+                <div class="text-xs text-forest-600 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span>Next:</span>
+                  <span data-msrv="${idx}" data-mnext-boss class="font-semibold text-sage-700">--</span>
+                </div>
+                <div data-msrv="${idx}" data-mnext-time class="font-mono text-xs mt-1 tabular-nums text-forest-600">--:-- &bull; --m --s left</div>
+              </div>
+              ${renderJoinButton(srv.link, true)}
+            </div>
+
+            <button type="button" data-toggle-server="${idx}"
+                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-matte-soft hover:bg-sage-100 border border-matte-border text-xs font-semibold text-forest-700 transition cursor-pointer">
+              <span data-mobile-toggle-label="${idx}" data-active-dims="${activeDimNums}">${isExpanded ? 'Hide Dimensions' : `View Dimensions (Active: Dim ${activeDimNums})`}</span>
+              <svg data-chevron="${idx}" class="w-4 h-4 text-forest-600 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-sage-700' : ''}"
+                   fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <div data-mobile-dims="${idx}" class="${isExpanded ? '' : 'hidden'} pt-2 border-t border-matte-border flex flex-col gap-2.5">
+              ${dimPanels}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateDashboard(forceRebuild = false) {
       const nowMs = Date.now();
 
       // Update live header clock
@@ -643,42 +948,10 @@
           ? `Auto (${state.localTimeZone})`
           : getActiveTimeZone();
 
-      // Compute active servers
-      const activeServers = [];
-      OWNER_CONFIG.SERVERS.forEach((srv, index) => {
-        const anchorObj = parseAnchorTime(srv.beaterAnchor);
-        if (!anchorObj) return;
+      const activeServers = computeAllServerData(nowMs);
 
-        const bossData = BOSSES.map((boss) => {
-          const { remainingMs, nextSpawnMs } = computeBossTimer(anchorObj, boss.offsetMin, nowMs);
-          return { ...boss, remainingMs, nextSpawnMs };
-        });
-
-        // Find soonest boss for this server
-        const nextBoss = bossData.reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min), bossData[0]);
-
-        // Check 60-second alert chime
-        if (state.chimeEnabled) {
-          bossData.forEach((b) => {
-            const remSec = Math.ceil(b.remainingMs / 1000);
-            const spawnKey = `${srv.name}-${b.key}-${Math.floor(b.nextSpawnMs / 60000)}`;
-            if (remSec <= 60 && remSec >= 55 && !state.alertedKeys.has(spawnKey)) {
-              state.alertedKeys.add(spawnKey);
-              playAlertChime();
-              showToast(`${b.name} spawning in ${srv.name} in < 1 minute!`, "alert");
-            }
-          });
-        }
-
-        activeServers.push({
-          ...srv,
-          originalIndex: index,
-          bosses: bossData,
-          nextBoss
-        });
-      });
-
-      // Global Spotlight (soonest across all servers)
+      // Global Spotlight (soonest across all servers & dimensions)
+      const dimBadgeEl = document.getElementById("spotlight-dim");
       if (activeServers.length > 0) {
         const globalNext = activeServers.reduce(
           (best, srv) => (srv.nextBoss.remainingMs < best.nextBoss.remainingMs ? srv : best),
@@ -689,6 +962,8 @@
 
         document.getElementById("spotlight-boss").textContent = nb.name;
         document.getElementById("spotlight-server").textContent = globalNext.name;
+        dimBadgeEl.textContent = `Dim ${nb.dimNum}`;
+        dimBadgeEl.classList.remove("hidden");
 
         const cdEl = document.getElementById("spotlight-countdown");
         cdEl.textContent = formatCountdown(nb.remainingMs);
@@ -699,6 +974,7 @@
       } else {
         document.getElementById("spotlight-boss").textContent = "No Active Servers";
         document.getElementById("spotlight-server").textContent = "Add anchor times in config";
+        dimBadgeEl.classList.add("hidden");
         document.getElementById("spotlight-countdown").textContent = "--m --s";
         document.getElementById("spotlight-time").textContent = "";
         document.getElementById("spotlight-action").innerHTML = "";
@@ -712,105 +988,134 @@
         sortedServers.sort((a, b) => a.originalIndex - b.originalIndex);
       }
 
-      // Render Desktop Table
-      const tbody = document.getElementById("desktop-table-body");
-      tbody.innerHTML = sortedServers.map((srv) => {
+      // Only rebuild DOM structure when order changes or forced (prevents swallowed clicks!)
+      const orderKey = sortedServers.map((s) => s.originalIndex).join(",");
+      if (forceRebuild || orderKey !== state.lastRenderedOrderKey) {
+        state.lastRenderedOrderKey = orderKey;
+        buildStructure(sortedServers);
+      }
+
+      // Update live text & highlight classes in-place
+      sortedServers.forEach((srv) => {
+        const idx = srv.originalIndex;
         const nb = srv.nextBoss;
         const nbImminent = nb.remainingMs < 120000;
 
-        const bossCells = srv.bosses.map((b) => {
+        // Desktop: Server Next Boss Badge
+        const nextBadge = document.querySelector(`[data-srv="${idx}"][data-next-badge]`);
+        const nextDot = document.querySelector(`[data-srv="${idx}"][data-next-dot]`);
+        const nextText = document.querySelector(`[data-srv="${idx}"][data-next-text]`);
+        if (nextBadge && nextDot && nextText) {
+          nextBadge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${
+            nbImminent
+              ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 imminent-badge'
+              : 'bg-sage-100 text-sage-700 border border-sage-200'
+          }`;
+          nextDot.className = `w-1.5 h-1.5 rounded-full ${nbImminent ? 'bg-terracotta-600 animate-ping' : 'bg-sage-600'}`;
+          nextText.textContent = `${nb.name} • Dim ${nb.dimNum}`;
+        }
+
+        // Desktop: Server Summary Boss Columns
+        srv.soonestByBoss.forEach((b) => {
           const imminent = b.remainingMs < 120000;
-          const isNext = b.key === nb.key;
-          return `
-            <td class="py-3.5 px-4 align-middle">
-              <div class="font-mono text-sm font-semibold text-forest-900 tabular-nums">${formatClockTime(b.nextSpawnMs)}</div>
-              <div class="mt-1">
-                <span class="inline-block font-mono text-xs tabular-nums px-2 py-0.5 rounded-md ${
-                  imminent
-                    ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 font-semibold imminent-badge'
-                    : isNext
-                      ? 'bg-sage-100 text-sage-700 border border-sage-200 font-medium'
-                      : 'text-forest-600'
-                }">
-                  ${formatCountdown(b.remainingMs)}
-                </span>
-              </div>
-            </td>
-          `;
-        }).join("");
-
-        return `
-          <tr class="hover:bg-matte-soft/70 transition">
-            <td class="py-3.5 px-4 font-semibold text-forest-900 whitespace-nowrap">${escapeHtml(srv.name)}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                nbImminent
-                  ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 imminent-badge'
-                  : 'bg-sage-100 text-sage-700 border border-sage-200'
-              }">
-                <span class="w-1.5 h-1.5 rounded-full ${nbImminent ? 'bg-terracotta-600 animate-ping' : 'bg-sage-600'}"></span>
-                ${nb.name}
-              </span>
-            </td>
-            ${bossCells}
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              ${renderJoinButton(srv.link, true)}
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      // Render Mobile Cards
-      const mobileContainer = document.getElementById("mobile-cards-container");
-      mobileContainer.innerHTML = sortedServers.map((srv) => {
-        const nb = srv.nextBoss;
-        const nbImminent = nb.remainingMs < 120000;
-
-        const bossRows = srv.bosses.map((b) => {
-          const imminent = b.remainingMs < 120000;
-          const isNext = b.key === nb.key;
-          return `
-            <div class="flex items-center justify-between py-2 px-3 rounded-xl ${
+          const isNext = b.key === nb.key && b.dimNum === nb.dimNum;
+          const timeEl = document.querySelector(`[data-srv="${idx}"][data-boss-time="${b.key}"]`);
+          const dimEl = document.querySelector(`[data-srv="${idx}"][data-boss-dim="${b.key}"]`);
+          const cdEl = document.querySelector(`[data-srv="${idx}"][data-boss-cd="${b.key}"]`);
+          if (timeEl) timeEl.textContent = formatClockTime(b.nextSpawnMs);
+          if (dimEl) dimEl.textContent = `D${b.dimNum}`;
+          if (cdEl) {
+            cdEl.textContent = formatCountdown(b.remainingMs);
+            cdEl.className = `inline-block font-mono text-xs tabular-nums px-2 py-0.5 rounded-md ${
               imminent
-                ? 'bg-terracotta-50 border border-terracotta-200 imminent-badge'
+                ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 font-semibold imminent-badge'
                 : isNext
-                  ? 'bg-sage-100/70 border border-sage-200'
-                  : 'bg-matte-soft border border-matte-border/60'
-            }">
-              <div>
-                <div class="text-xs font-semibold ${b.color}">${b.name}</div>
-                <div class="font-mono text-xs text-forest-600 tabular-nums">${formatClockTime(b.nextSpawnMs)}</div>
-              </div>
-              <div class="font-mono text-xs font-semibold tabular-nums ${
-                imminent ? 'text-terracotta-700' : isNext ? 'text-sage-700' : 'text-forest-600'
-              }">
-                ${formatCountdown(b.remainingMs)}
-              </div>
-            </div>
-          `;
-        }).join("");
+                  ? 'bg-sage-100 text-sage-700 border border-sage-200 font-medium'
+                  : 'text-forest-600'
+            }`;
+          }
+        });
 
-        return `
-          <div class="matte-card rounded-2xl p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="text-base font-bold text-forest-900">${escapeHtml(srv.name)}</h3>
-                <div class="text-xs text-forest-600 mt-0.5">
-                  Next: <span class="font-semibold ${nbImminent ? 'text-terracotta-700' : 'text-sage-700'}">${nb.name}</span>
-                </div>
-              </div>
-              ${renderJoinButton(srv.link, true)}
-            </div>
-            <div class="grid grid-cols-1 gap-2">
-              ${bossRows}
-            </div>
-          </div>
-        `;
-      }).join("");
+        // Mobile: Card Header Next Boss
+        const mNextBoss = document.querySelector(`[data-msrv="${idx}"][data-mnext-boss]`);
+        const mNextTime = document.querySelector(`[data-msrv="${idx}"][data-mnext-time]`);
+        if (mNextBoss) {
+          mNextBoss.textContent = `${nb.name} (Dim ${nb.dimNum})`;
+          mNextBoss.className = `font-semibold ${nbImminent ? 'text-terracotta-700' : 'text-sage-700'}`;
+        }
+        if (mNextTime) {
+          mNextTime.textContent = `${formatClockTime(nb.nextSpawnMs)} • ${formatCountdown(nb.remainingMs)}`;
+          mNextTime.className = `font-mono text-xs mt-1 tabular-nums ${nbImminent ? 'text-terracotta-600 font-semibold' : 'text-forest-600'}`;
+        }
+
+        // Desktop & Mobile: Per-Dimension Sub-Rows
+        srv.activeDims.forEach((dim) => {
+          const d = dim.dimNum;
+          const dnb = dim.nextBoss;
+          const dnbImminent = dnb.remainingMs < 120000;
+
+          const dimNextBadge = document.querySelector(`[data-srv="${idx}"][data-dim="${d}"][data-dim-next-badge]`);
+          if (dimNextBadge) {
+            dimNextBadge.textContent = dnb.name;
+            dimNextBadge.className = `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+              dnbImminent
+                ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200'
+                : 'bg-white text-sage-700 border border-sage-200'
+            }`;
+          }
+
+          const mDimNext = document.querySelector(`[data-msrv="${idx}"][data-mdim="${d}"][data-mdim-next]`);
+          if (mDimNext) {
+            mDimNext.textContent = `Next: ${dnb.name}`;
+            mDimNext.className = `text-[11px] font-semibold ${dnbImminent ? 'text-terracotta-700' : 'text-sage-700'}`;
+          }
+
+          dim.bosses.forEach((b) => {
+            const imminent = b.remainingMs < 120000;
+            const isDimNext = b.key === dnb.key;
+
+            // Desktop dim cell
+            const dTimeEl = document.querySelector(`[data-srv="${idx}"][data-dim="${d}"][data-dim-boss-time="${b.key}"]`);
+            const dCdEl = document.querySelector(`[data-srv="${idx}"][data-dim="${d}"][data-dim-boss-cd="${b.key}"]`);
+            if (dTimeEl) dTimeEl.textContent = formatClockTime(b.nextSpawnMs);
+            if (dCdEl) {
+              dCdEl.textContent = formatCountdown(b.remainingMs);
+              dCdEl.className = `inline-block font-mono text-[11px] tabular-nums px-1.5 py-0.5 rounded ${
+                imminent
+                  ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 font-semibold'
+                  : isDimNext
+                    ? 'bg-sage-100 text-sage-700 border border-sage-200 font-medium'
+                    : 'text-forest-600'
+              }`;
+            }
+
+            // Mobile dim row
+            const mRowEl = document.querySelector(`[data-msrv="${idx}"][data-mdim="${d}"][data-mboss-row="${b.key}"]`);
+            const mTimeEl = document.querySelector(`[data-msrv="${idx}"][data-mdim="${d}"][data-mboss-time="${b.key}"]`);
+            const mCdEl = document.querySelector(`[data-msrv="${idx}"][data-mdim="${d}"][data-mboss-cd="${b.key}"]`);
+            if (mRowEl) {
+              mRowEl.className = `flex items-center justify-between py-1.5 px-2.5 rounded-lg ${
+                imminent
+                  ? 'bg-terracotta-50 border border-terracotta-200'
+                  : isDimNext
+                    ? 'bg-sage-100/80 border border-sage-200'
+                    : 'bg-white border border-matte-border/70'
+              }`;
+            }
+            if (mTimeEl) mTimeEl.textContent = formatClockTime(b.nextSpawnMs);
+            if (mCdEl) {
+              mCdEl.textContent = formatCountdown(b.remainingMs);
+              mCdEl.className = `font-mono text-[11px] font-semibold tabular-nums ${
+                imminent ? 'text-terracotta-700' : isDimNext ? 'text-sage-700' : 'text-forest-600'
+              }`;
+            }
+          });
+        });
+      });
     }
 
     function renderUnconfiguredServers() {
-      const unconfigured = OWNER_CONFIG.SERVERS.filter((s) => !parseAnchorTime(s.beaterAnchor));
+      const unconfigured = OWNER_CONFIG.SERVERS.filter((s) => !hasAnyActiveDimension(s));
       const section = document.getElementById("unconfigured-section");
       if (unconfigured.length === 0) {
         section.classList.add("hidden");
@@ -841,13 +1146,11 @@
         this.isMuted = false;
         this.volume = 0.45;
 
-        // Web Audio nodes
         this.ctx = null;
         this.masterGain = null;
         this.activeNodes = [];
         this.loopTimer = null;
 
-        // HTML5 Audio element for MP3 playlists
         this.audioEl = new Audio();
         this.audioEl.crossOrigin = "anonymous";
         this.audioEl.addEventListener("ended", () => this.nextTrack());
@@ -1018,13 +1321,12 @@
         }
       }
 
-      // Mode 1: Twilight Drift — Warm dreamy synth pads
       startTwilightPads() {
         const chords = [
-          [220.00, 261.63, 329.63, 392.00], // Am7
-          [174.61, 220.00, 261.63, 329.63], // Fmaj7
-          [196.00, 246.94, 293.66, 392.00], // G6
-          [164.81, 196.00, 246.94, 293.66]  // Em7
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 246.94, 293.66, 392.00],
+          [164.81, 196.00, 246.94, 293.66]
         ];
         let step = 0;
 
@@ -1067,13 +1369,12 @@
         this.loopTimer = setInterval(playPadChord, 6800);
       }
 
-      // Mode 2: Midnight Grind — Mellow lo-fi electric piano chord progressions
       startLofiChords() {
         const progression = [
-          [261.63, 329.63, 392.00, 493.88], // Cmaj7
-          [220.00, 261.63, 329.63, 392.00], // Am7
-          [293.66, 349.23, 440.00, 523.25], // Dm7
-          [196.00, 246.94, 329.63, 349.23]  // G13
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [293.66, 349.23, 440.00, 523.25],
+          [196.00, 246.94, 329.63, 349.23]
         ];
         let step = 0;
 
@@ -1113,13 +1414,11 @@
         this.loopTimer = setInterval(playChord, 3400);
       }
 
-      // Mode 3: Deep Focus Rain — Soft filtered pink noise + gentle ambient drone
       startRainSoundscape() {
         const bufferSize = this.ctx.sampleRate * 3;
         const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
 
-        // Pink-ish filtered noise for soft rain texture
         let b0 = 0, b1 = 0, b2 = 0;
         for (let i = 0; i < bufferSize; i++) {
           const white = Math.random() * 2 - 1;
@@ -1146,7 +1445,6 @@
         rainSource.start();
         this.activeNodes.push(rainSource);
 
-        // Gentle warm harmonic drone underneath
         [130.81, 196.00].forEach((freq) => {
           const osc = this.ctx.createOscillator();
           const droneGain = this.ctx.createGain();
@@ -1207,8 +1505,8 @@
         btnOrder.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.sortMode === 'order' ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
         btnSoonest.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.sortMode === 'soonest' ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
       };
-      btnOrder.addEventListener("click", () => { state.sortMode = "order"; syncSortButtons(); updateDashboard(); });
-      btnSoonest.addEventListener("click", () => { state.sortMode = "soonest"; syncSortButtons(); updateDashboard(); });
+      btnOrder.addEventListener("click", () => { state.sortMode = "order"; syncSortButtons(); updateDashboard(true); });
+      btnSoonest.addEventListener("click", () => { state.sortMode = "soonest"; syncSortButtons(); updateDashboard(true); });
       syncSortButtons();
 
       // 5. Spawn Alert Chime Toggle
@@ -1234,7 +1532,19 @@
         }
       });
 
-      // 6. Unconfigured Servers Toggle
+      // 6. Server Dimension Dropdown Toggle (Event Delegation)
+      const handleExpandClick = (e) => {
+        const btn = e.target.closest("[data-toggle-server]");
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute("data-toggle-server"), 10);
+        if (!isNaN(idx)) {
+          toggleServerExpand(idx);
+        }
+      };
+      document.getElementById("desktop-table-body").addEventListener("click", handleExpandClick);
+      document.getElementById("mobile-cards-container").addEventListener("click", handleExpandClick);
+
+      // 7. Unconfigured Servers Toggle
       renderUnconfiguredServers();
       document.getElementById("unconfigured-toggle").addEventListener("click", () => {
         state.unconfiguredOpen = !state.unconfiguredOpen;
@@ -1242,7 +1552,7 @@
         document.getElementById("unconfigured-chevron").classList.toggle("rotate-180", state.unconfiguredOpen);
       });
 
-      // 7. Ambient Music Player Setup
+      // 8. Ambient Music Player Setup
       const player = new AmbientMusicPlayer(OWNER_CONFIG.PLAYLISTS);
       const playlistSelect = document.getElementById("playlist-select");
       const playBtn = document.getElementById("music-play-btn");
@@ -1313,9 +1623,9 @@
 
       syncMusicUI();
 
-      // 8. Start Live 1-Second Loop
-      updateDashboard();
-      setInterval(updateDashboard, 1000);
+      // 9. Start Live 1-Second Loop
+      updateDashboard(true);
+      setInterval(() => updateDashboard(false), 1000);
     }
 
     window.addEventListener("DOMContentLoaded", initApp);
