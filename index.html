@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roblox Boss Respawn Tracker</title>
+  <title>Server Hopper</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -136,7 +136,7 @@
 </head>
 <body class="min-h-screen pb-28 selection:bg-sage-200 selection:text-forest-900">
 
-  <!-- Toast / Status Notification Container -->
+  <!-- Toast / Status Notification Container (replaces alert()) -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Main Wrapper -->
@@ -146,6 +146,7 @@
     <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
       <div class="flex items-start sm:items-center gap-3.5">
         <div class="w-11 h-11 rounded-2xl bg-sage-100 border border-matte-border flex items-center justify-center shrink-0">
+          <!-- Sword/Boss Crest SVG -->
           <svg class="w-6 h-6 text-sage-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 0l2.5 2.5M12 13l-2.5 2.5" />
@@ -154,11 +155,11 @@
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-forest-900">
-              Roblox Boss Respawn Tracker
+              Xmas Bosses Server Hopper Tool
             </h1>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sage-100 text-sage-700 border border-sage-200">
               <span class="w-1.5 h-1.5 rounded-full bg-sage-600 animate-pulse"></span>
-              Live 40m Cycle &bull; 3 Dimensions
+              Live 40m Cycle
             </span>
           </div>
           <p class="text-xs sm:text-sm text-forest-600 mt-0.5">
@@ -191,7 +192,7 @@
       </div>
     </header>
 
-    <!-- Top Spotlight Card: Next Spawn Across All Servers & Dimensions -->
+    <!-- Top Spotlight Card: Next Spawn Across All Servers -->
     <section id="spotlight-card" class="matte-card rounded-2xl p-4 sm:p-5 mb-6 bg-gradient-to-r from-white via-white to-matte-soft">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="flex items-center gap-3.5">
@@ -202,11 +203,10 @@
           </div>
           <div>
             <div class="text-xs font-semibold uppercase tracking-wider text-sage-600">Next Spawn Across All Servers</div>
-            <div class="flex items-center gap-2 flex-wrap mt-0.5">
+            <div class="flex items-baseline gap-2 flex-wrap mt-0.5">
               <span id="spotlight-boss" class="text-xl sm:text-2xl font-extrabold text-forest-900">--</span>
               <span class="text-forest-600 text-sm">in</span>
               <span id="spotlight-server" class="text-base sm:text-lg font-semibold text-sage-700">--</span>
-              <span id="spotlight-dim" class="hidden inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-sage-100 text-sage-700 border border-sage-200">Dim --</span>
             </div>
           </div>
         </div>
@@ -270,7 +270,7 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-matte-border bg-matte-soft text-xs uppercase tracking-wider text-forest-600">
-              <th class="py-3.5 px-4 font-semibold">Server <span class="text-forest-400 font-normal normal-case">(Click arrow for dims)</span></th>
+              <th class="py-3.5 px-4 font-semibold">Server</th>
               <th class="py-3.5 px-4 font-semibold">Next Boss Up</th>
               <th class="py-3.5 px-4 font-semibold">Beater <span class="text-forest-400 font-normal">(+0m)</span></th>
               <th class="py-3.5 px-4 font-semibold">Gleam Eyes <span class="text-forest-400 font-normal">(+10m)</span></th>
@@ -320,9 +320,11 @@
           <div class="flex items-center gap-2.5">
             <button id="music-play-btn" type="button" aria-label="Play or pause ambient music"
                     class="w-10 h-10 rounded-full bg-sage-600 hover:bg-sage-700 text-white flex items-center justify-center shadow-sm transition shrink-0">
+              <!-- Play Icon -->
               <svg id="icon-play" class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
+              <!-- Pause Icon -->
               <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
               </svg>
@@ -388,68 +390,31 @@
       BASE_UTC_OFFSET: -5,
 
       // Optional: Paste your anonymous Discord Server Widget invite URL here.
+      // Example: "https://discord.com/invite/abc12345"
       // Leave empty ("") to hide the Discord button.
       DISCORD_INVITE_URL: "",
 
-      // Your 10 Roblox Private Servers (each with 3 dimensions).
-      // - dimensions: Set 24-hour "HH:MM" Beater anchor time for Dim 1, Dim 2, and Dim 3.
-      //   Leave any dimension "" if no bosses spawn there (void).
-      //   If ALL 3 dimensions are "", the server goes into "Unconfigured / Coming Soon".
-      // - link: Paste your Roblox private server URL, or leave "" for "Link coming soon".
+      // Your 10 Roblox Private Servers.
+      // - beaterAnchor: 24-hour "HH:MM" time when Beater spawns (in BASE_UTC_OFFSET).
+      //   Leave "" to tuck the server into the "Unconfigured / Coming Soon" section.
+      // - link: Paste your Roblox private server URL (e.g., "https://www.roblox.com/share?code=...").
+      //   Leave "" to show a "Link coming soon" placeholder button.
       SERVERS: [
-        {
-          name: "Ghoul",
-          link: "https://www.roblox.com/share?code=fd58f807b240514299c024c4114d4c54&type=Server",
-          dimensions: { 1: "12:15", 2: "", 3: "12:18" }
-        },
-        {
-          name: "Garox",
-          link: "https://www.roblox.com/share?code=5394a1aef33bd545b038e01596f0f6cd&type=Server",
-          dimensions: { 1: "12:13", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 3",
-          link: "",
-          dimensions: { 1: "15:17", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 4",
-          link: "",
-          dimensions: { 1: "15:17", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 5",
-          link: "",
-          dimensions: { 1: "15:17", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 6",
-          link: "",
-          dimensions: { 1: "", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 7",
-          link: "",
-          dimensions: { 1: "", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 8",
-          link: "",
-          dimensions: { 1: "", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 9",
-          link: "",
-          dimensions: { 1: "", 2: "", 3: "" }
-        },
-        {
-          name: "Private Server 10",
-          link: "",
-          dimensions: { 1: "", 2: "", 3: "" }
-        }
+        { name: "Ghoul",  beaterAnchor: "15:17", link: "https://www.roblox.com/share?code=fd58f807b240514299c024c4114d4c54&type=Server" },
+        { name: "Garox",  beaterAnchor: "12:13", link: "https://www.roblox.com/share?code=5394a1aef33bd545b038e01596f0f6cd&type=Server" },
+        { name: "Private Server 3",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 4",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 5",  beaterAnchor: "15:17", link: "" },
+        { name: "Private Server 6",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 7",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 8",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 9",  beaterAnchor: "",      link: "" },
+        { name: "Private Server 10", beaterAnchor: "",      link: "" }
       ],
 
       // Curated Ad-Free Ambient Playlists.
+      // Built-in "webaudio" playlists work immediately with zero external files.
+      // You can also add "mp3" playlists with direct .mp3 / .ogg URLs (e.g., hosted in your GitHub repo).
       PLAYLISTS: [
         {
           id: "sage-breeze",
@@ -472,7 +437,7 @@
           mode: "lofi",
           description: "Mellow lo-fi chord progressions"
         }
-        /* Example Custom MP3 Playlist:
+        /* Example Custom MP3 Playlist (uncomment and add your direct MP3/OGG URLs):
         ,{
           id: "my-custom-mix",
           name: "My Custom Mix (MP3)",
@@ -490,8 +455,6 @@
      * END OF OWNER CONFIGURATION
      * ======================================================================= */
 
-    const DIMENSIONS = [1, 2, 3];
-
     // Boss definitions (40-minute repeating cycle, 10 minutes apart)
     const BOSSES = [
       { key: "beater",    name: "Beater",     offsetMin: 0,  color: "text-sage-700" },
@@ -500,8 +463,9 @@
       { key: "admin",     name: "Admin",      offsetMin: 30, color: "text-terracotta-700" }
     ];
 
-    const CYCLE_MS = 40 * 60 * 1000;
+    const CYCLE_MS = 40 * 60 * 1000; // 40 minutes in milliseconds
 
+    // Common viewer timezones
     const TIMEZONES = [
       { label: "Auto (Local Timezone)", value: "AUTO" },
       { label: "HST — Hawaii (UTC-10)", value: "Pacific/Honolulu" },
@@ -533,8 +497,7 @@
       use24Hour: false,
       sortMode: "order", // "order" | "soonest"
       chimeEnabled: false,
-      alertedKeys: new Set(),
-      expandedServers: new Set(), // remembers which server dropdowns are open
+      alertedKeys: new Set(), // prevents duplicate chimes for the same spawn window
       unconfiguredOpen: false
     };
 
@@ -548,9 +511,7 @@
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
-      const borderCol = type === "alert"
-        ? "border-terracotta-200 bg-terracotta-50 text-terracotta-700"
-        : "border-matte-border bg-white text-forest-900";
+      const borderCol = type === "alert" ? "border-terracotta-200 bg-terracotta-50 text-terracotta-700" : "border-matte-border bg-white text-forest-900";
       toast.className = `pointer-events-auto border ${borderCol} rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium shadow-md transition-all duration-300 opacity-0 translate-y-2`;
       toast.textContent = message;
       container.appendChild(toast);
@@ -577,11 +538,12 @@
       return { hours, minutes };
     }
 
-    function hasAnyActiveDimension(srv) {
-      if (!srv.dimensions) return false;
-      return DIMENSIONS.some((d) => !!parseAnchorTime(srv.dimensions[d]));
-    }
-
+    /**
+     * Calculates the exact next respawn timestamp and remaining milliseconds
+     * for a boss on a 40-minute repeating cycle.
+     * Because 1440 min (24h) is an exact multiple of 40 min (36 cycles/day),
+     * modulo arithmetic from UTC epoch aligns cleanly across all midnight rollovers.
+     */
     function computeBossTimer(anchorObj, bossOffsetMin, nowMs) {
       const baseAnchorUtcMin = (anchorObj.hours * 60 + anchorObj.minutes) - (OWNER_CONFIG.BASE_UTC_OFFSET * 60);
       const bossAnchorMs = (baseAnchorUtcMin + bossOffsetMin) * 60 * 1000;
@@ -632,7 +594,7 @@
         if (chimeCtx.state === "suspended") chimeCtx.resume();
 
         const now = chimeCtx.currentTime;
-        const freqs = [587.33, 880.0];
+        const freqs = [587.33, 880.0]; // D5 -> A5 gentle fifth chime
         freqs.forEach((freq, idx) => {
           const osc = chimeCtx.createOscillator();
           const gain = chimeCtx.createGain();
@@ -648,7 +610,9 @@
           osc.start(now + idx * 0.14);
           osc.stop(now + idx * 0.14 + 0.95);
         });
-      } catch (e) {}
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
     }
 
     /* -----------------------------------------------------------------------
@@ -656,4 +620,705 @@
      * ----------------------------------------------------------------------- */
     function renderJoinButton(link, compact = false) {
       if (link && link.trim() !== "") {
-        return
+        return `<a href="${escapeHtml(link.trim())}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-1.5 ${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-xs sm:text-sm'} font-semibold rounded-xl bg-sage-600 hover:bg-sage-700 text-white shadow-sm transition whitespace-nowrap">
+                  Join Server
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                  </svg>
+                </a>`;
+      }
+      return `<span class="inline-flex items-center justify-center ${compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs'} font-medium rounded-xl bg-matte-soft text-forest-400 border border-matte-border cursor-not-allowed whitespace-nowrap">
+                Link coming soon
+              </span>`;
+    }
+
+    function updateDashboard() {
+      const nowMs = Date.now();
+
+      // Update live header clock
+      document.getElementById("live-clock").textContent = formatClockTime(nowMs, true);
+      document.getElementById("live-tz-label").textContent =
+        state.selectedTimeZone === "AUTO"
+          ? `Auto (${state.localTimeZone})`
+          : getActiveTimeZone();
+
+      // Compute active servers
+      const activeServers = [];
+      OWNER_CONFIG.SERVERS.forEach((srv, index) => {
+        const anchorObj = parseAnchorTime(srv.beaterAnchor);
+        if (!anchorObj) return;
+
+        const bossData = BOSSES.map((boss) => {
+          const { remainingMs, nextSpawnMs } = computeBossTimer(anchorObj, boss.offsetMin, nowMs);
+          return { ...boss, remainingMs, nextSpawnMs };
+        });
+
+        // Find soonest boss for this server
+        const nextBoss = bossData.reduce((min, b) => (b.remainingMs < min.remainingMs ? b : min), bossData[0]);
+
+        // Check 60-second alert chime
+        if (state.chimeEnabled) {
+          bossData.forEach((b) => {
+            const remSec = Math.ceil(b.remainingMs / 1000);
+            const spawnKey = `${srv.name}-${b.key}-${Math.floor(b.nextSpawnMs / 60000)}`;
+            if (remSec <= 60 && remSec >= 55 && !state.alertedKeys.has(spawnKey)) {
+              state.alertedKeys.add(spawnKey);
+              playAlertChime();
+              showToast(`${b.name} spawning in ${srv.name} in < 1 minute!`, "alert");
+            }
+          });
+        }
+
+        activeServers.push({
+          ...srv,
+          originalIndex: index,
+          bosses: bossData,
+          nextBoss
+        });
+      });
+
+      // Global Spotlight (soonest across all servers)
+      if (activeServers.length > 0) {
+        const globalNext = activeServers.reduce(
+          (best, srv) => (srv.nextBoss.remainingMs < best.nextBoss.remainingMs ? srv : best),
+          activeServers[0]
+        );
+        const nb = globalNext.nextBoss;
+        const isImminent = nb.remainingMs < 120000;
+
+        document.getElementById("spotlight-boss").textContent = nb.name;
+        document.getElementById("spotlight-server").textContent = globalNext.name;
+
+        const cdEl = document.getElementById("spotlight-countdown");
+        cdEl.textContent = formatCountdown(nb.remainingMs);
+        cdEl.className = `font-mono text-2xl sm:text-3xl font-bold tabular-nums ${isImminent ? 'text-terracotta-600' : 'text-forest-900'}`;
+
+        document.getElementById("spotlight-time").textContent = `Spawns at ${formatClockTime(nb.nextSpawnMs)}`;
+        document.getElementById("spotlight-action").innerHTML = renderJoinButton(globalNext.link, false);
+      } else {
+        document.getElementById("spotlight-boss").textContent = "No Active Servers";
+        document.getElementById("spotlight-server").textContent = "Add anchor times in config";
+        document.getElementById("spotlight-countdown").textContent = "--m --s";
+        document.getElementById("spotlight-time").textContent = "";
+        document.getElementById("spotlight-action").innerHTML = "";
+      }
+
+      // Sort servers
+      const sortedServers = [...activeServers];
+      if (state.sortMode === "soonest") {
+        sortedServers.sort((a, b) => a.nextBoss.remainingMs - b.nextBoss.remainingMs);
+      } else {
+        sortedServers.sort((a, b) => a.originalIndex - b.originalIndex);
+      }
+
+      // Render Desktop Table
+      const tbody = document.getElementById("desktop-table-body");
+      tbody.innerHTML = sortedServers.map((srv) => {
+        const nb = srv.nextBoss;
+        const nbImminent = nb.remainingMs < 120000;
+
+        const bossCells = srv.bosses.map((b) => {
+          const imminent = b.remainingMs < 120000;
+          const isNext = b.key === nb.key;
+          return `
+            <td class="py-3.5 px-4 align-middle">
+              <div class="font-mono text-sm font-semibold text-forest-900 tabular-nums">${formatClockTime(b.nextSpawnMs)}</div>
+              <div class="mt-1">
+                <span class="inline-block font-mono text-xs tabular-nums px-2 py-0.5 rounded-md ${
+                  imminent
+                    ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 font-semibold imminent-badge'
+                    : isNext
+                      ? 'bg-sage-100 text-sage-700 border border-sage-200 font-medium'
+                      : 'text-forest-600'
+                }">
+                  ${formatCountdown(b.remainingMs)}
+                </span>
+              </div>
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr class="hover:bg-matte-soft/70 transition">
+            <td class="py-3.5 px-4 font-semibold text-forest-900 whitespace-nowrap">${escapeHtml(srv.name)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                nbImminent
+                  ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200 imminent-badge'
+                  : 'bg-sage-100 text-sage-700 border border-sage-200'
+              }">
+                <span class="w-1.5 h-1.5 rounded-full ${nbImminent ? 'bg-terracotta-600 animate-ping' : 'bg-sage-600'}"></span>
+                ${nb.name}
+              </span>
+            </td>
+            ${bossCells}
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              ${renderJoinButton(srv.link, true)}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Render Mobile Cards
+      const mobileContainer = document.getElementById("mobile-cards-container");
+      mobileContainer.innerHTML = sortedServers.map((srv) => {
+        const nb = srv.nextBoss;
+        const nbImminent = nb.remainingMs < 120000;
+
+        const bossRows = srv.bosses.map((b) => {
+          const imminent = b.remainingMs < 120000;
+          const isNext = b.key === nb.key;
+          return `
+            <div class="flex items-center justify-between py-2 px-3 rounded-xl ${
+              imminent
+                ? 'bg-terracotta-50 border border-terracotta-200 imminent-badge'
+                : isNext
+                  ? 'bg-sage-100/70 border border-sage-200'
+                  : 'bg-matte-soft border border-matte-border/60'
+            }">
+              <div>
+                <div class="text-xs font-semibold ${b.color}">${b.name}</div>
+                <div class="font-mono text-xs text-forest-600 tabular-nums">${formatClockTime(b.nextSpawnMs)}</div>
+              </div>
+              <div class="font-mono text-xs font-semibold tabular-nums ${
+                imminent ? 'text-terracotta-700' : isNext ? 'text-sage-700' : 'text-forest-600'
+              }">
+                ${formatCountdown(b.remainingMs)}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="matte-card rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-forest-900">${escapeHtml(srv.name)}</h3>
+                <div class="text-xs text-forest-600 mt-0.5">
+                  Next: <span class="font-semibold ${nbImminent ? 'text-terracotta-700' : 'text-sage-700'}">${nb.name}</span>
+                </div>
+              </div>
+              ${renderJoinButton(srv.link, true)}
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+              ${bossRows}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderUnconfiguredServers() {
+      const unconfigured = OWNER_CONFIG.SERVERS.filter((s) => !parseAnchorTime(s.beaterAnchor));
+      const section = document.getElementById("unconfigured-section");
+      if (unconfigured.length === 0) {
+        section.classList.add("hidden");
+        return;
+      }
+      section.classList.remove("hidden");
+      document.getElementById("unconfigured-title").textContent =
+        `Unconfigured / Coming Soon (${unconfigured.length} Server${unconfigured.length > 1 ? 's' : ''})`;
+
+      const list = document.getElementById("unconfigured-list");
+      list.innerHTML = unconfigured.map((s) => `
+        <div class="matte-card rounded-xl px-4 py-3 flex items-center justify-between opacity-85">
+          <span class="text-sm font-medium text-forest-900">${escapeHtml(s.name)}</span>
+          <span class="text-xs px-2.5 py-1 rounded-lg bg-matte-soft text-forest-600 border border-matte-border">Coming Soon</span>
+        </div>
+      `).join("");
+    }
+
+    /* -----------------------------------------------------------------------
+     * AD-FREE AMBIENT MUSIC ENGINE (Web Audio API + Direct MP3 Support)
+     * ----------------------------------------------------------------------- */
+    class AmbientMusicPlayer {
+      constructor(playlists) {
+        this.playlists = playlists;
+        this.currentPlaylist = playlists[0];
+        this.currentTrackIndex = 0;
+        this.isPlaying = false;
+        this.isMuted = false;
+        this.volume = 0.45;
+
+        // Web Audio nodes
+        this.ctx = null;
+        this.masterGain = null;
+        this.activeNodes = [];
+        this.loopTimer = null;
+
+        // HTML5 Audio element for MP3 playlists
+        this.audioEl = new Audio();
+        this.audioEl.crossOrigin = "anonymous";
+        this.audioEl.addEventListener("ended", () => this.nextTrack());
+        this.audioEl.addEventListener("error", () => {
+          showToast("Could not load MP3 track. Check the track URL.", "alert");
+        });
+      }
+
+      initWebAudio() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      setVolume(vol) {
+        this.volume = Math.max(0, Math.min(1, vol));
+        const effectiveVol = this.isMuted ? 0 : this.volume;
+        this.audioEl.volume = effectiveVol;
+        if (this.ctx && this.masterGain && this.isPlaying) {
+          this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+          this.masterGain.gain.setTargetAtTime(Math.max(0.0001, effectiveVol * 0.55), this.ctx.currentTime, 0.08);
+        }
+      }
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        this.setVolume(this.volume);
+        return this.isMuted;
+      }
+
+      selectPlaylist(playlistId) {
+        const found = this.playlists.find((p) => p.id === playlistId);
+        if (!found) return;
+        const wasPlaying = this.isPlaying;
+        this.stopAll(false);
+        this.currentPlaylist = found;
+        this.currentTrackIndex = 0;
+        if (wasPlaying) {
+          this.play();
+        }
+      }
+
+      togglePlay() {
+        if (this.isPlaying) {
+          this.pause();
+        } else {
+          this.play();
+        }
+        return this.isPlaying;
+      }
+
+      play() {
+        this.isPlaying = true;
+        if (this.currentPlaylist.type === "mp3") {
+          this.stopWebAudio();
+          const tracks = this.currentPlaylist.tracks || [];
+          if (tracks.length === 0) {
+            showToast("No MP3 tracks configured in this playlist.", "alert");
+            this.isPlaying = false;
+            return;
+          }
+          const track = tracks[this.currentTrackIndex % tracks.length];
+          if (this.audioEl.src !== track.url) {
+            this.audioEl.src = track.url;
+          }
+          this.audioEl.volume = this.isMuted ? 0 : this.volume;
+          this.audioEl.play().catch(() => {
+            showToast("Click Play again to start audio.", "info");
+          });
+        } else {
+          this.audioEl.pause();
+          this.startWebAudio(this.currentPlaylist.mode);
+        }
+      }
+
+      pause() {
+        this.isPlaying = false;
+        this.audioEl.pause();
+        this.stopWebAudio();
+      }
+
+      stopAll(resetPlaying = true) {
+        if (resetPlaying) this.isPlaying = false;
+        this.audioEl.pause();
+        this.stopWebAudio();
+      }
+
+      nextTrack() {
+        if (this.currentPlaylist.type !== "mp3") return;
+        const len = (this.currentPlaylist.tracks || []).length;
+        if (len === 0) return;
+        this.currentTrackIndex = (this.currentTrackIndex + 1) % len;
+        if (this.isPlaying) this.play();
+      }
+
+      prevTrack() {
+        if (this.currentPlaylist.type !== "mp3") return;
+        const len = (this.currentPlaylist.tracks || []).length;
+        if (len === 0) return;
+        this.currentTrackIndex = (this.currentTrackIndex - 1 + len) % len;
+        if (this.isPlaying) this.play();
+      }
+
+      getNowPlayingText() {
+        if (!this.isPlaying) {
+          return {
+            title: "Ambient Audio Paused",
+            subtitle: `${this.currentPlaylist.description} • Click Play`
+          };
+        }
+        if (this.currentPlaylist.type === "mp3") {
+          const tracks = this.currentPlaylist.tracks || [];
+          const track = tracks[this.currentTrackIndex % tracks.length];
+          return {
+            title: track ? track.title : this.currentPlaylist.name,
+            subtitle: `${this.currentPlaylist.name} (${this.currentTrackIndex + 1}/${tracks.length})`
+          };
+        }
+        return {
+          title: this.currentPlaylist.name,
+          subtitle: `Live Ad-Free Soundscape • ${this.currentPlaylist.description}`
+        };
+      }
+
+      stopWebAudio() {
+        if (this.loopTimer) {
+          clearInterval(this.loopTimer);
+          this.loopTimer = null;
+        }
+        if (this.ctx && this.masterGain) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(0.0001, now, 0.15);
+          const nodesToStop = [...this.activeNodes];
+          this.activeNodes = [];
+          setTimeout(() => {
+            nodesToStop.forEach((n) => {
+              try { n.stop && n.stop(); } catch (e) {}
+              try { n.disconnect && n.disconnect(); } catch (e) {}
+            });
+          }, 450);
+        }
+      }
+
+      startWebAudio(mode) {
+        this.initWebAudio();
+        this.stopWebAudio();
+
+        const now = this.ctx.currentTime;
+        const targetGain = this.isMuted ? 0.0001 : Math.max(0.0001, this.volume * 0.55);
+        this.masterGain.gain.cancelScheduledValues(now);
+        this.masterGain.gain.setValueAtTime(0.0001, now);
+        this.masterGain.gain.exponentialRampToValueAtTime(targetGain, now + 0.8);
+
+        if (mode === "twilight") {
+          this.startTwilightPads();
+        } else if (mode === "lofi") {
+          this.startLofiChords();
+        } else if (mode === "rain") {
+          this.startRainSoundscape();
+        }
+      }
+
+      // Mode 1: Twilight Drift — Warm dreamy synth pads
+      startTwilightPads() {
+        const chords = [
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 392.00], // G6
+          [164.81, 196.00, 246.94, 293.66]  // Em7
+        ];
+        let step = 0;
+
+        const playPadChord = () => {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = chords[step % chords.length];
+          step++;
+
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const env = this.ctx.createGain();
+
+            osc.type = idx % 2 === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            osc.detune.setValueAtTime((idx - 1.5) * 4, now);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(650, now);
+            filter.frequency.linearRampToValueAtTime(1100, now + 3.2);
+            filter.frequency.linearRampToValueAtTime(550, now + 7.2);
+
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(0.11, now + 2.2);
+            env.gain.linearRampToValueAtTime(0.08, now + 5.2);
+            env.gain.exponentialRampToValueAtTime(0.0001, now + 7.6);
+
+            osc.connect(filter);
+            filter.connect(env);
+            env.connect(this.masterGain);
+
+            osc.start(now);
+            osc.stop(now + 7.8);
+            this.activeNodes.push(osc);
+          });
+        };
+
+        playPadChord();
+        this.loopTimer = setInterval(playPadChord, 6800);
+      }
+
+      // Mode 2: Midnight Grind — Mellow lo-fi electric piano chord progressions
+      startLofiChords() {
+        const progression = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [293.66, 349.23, 440.00, 523.25], // Dm7
+          [196.00, 246.94, 329.63, 349.23]  // G13
+        ];
+        let step = 0;
+
+        const playChord = () => {
+          if (!this.isPlaying || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = progression[step % progression.length];
+          step++;
+
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const env = this.ctx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq * 0.5, now + i * 0.06);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(900, now);
+
+            const start = now + i * 0.06;
+            env.gain.setValueAtTime(0.0001, start);
+            env.gain.linearRampToValueAtTime(0.14, start + 0.08);
+            env.gain.exponentialRampToValueAtTime(0.0001, start + 3.6);
+
+            osc.connect(filter);
+            filter.connect(env);
+            env.connect(this.masterGain);
+
+            osc.start(start);
+            osc.stop(start + 3.8);
+            this.activeNodes.push(osc);
+          });
+        };
+
+        playChord();
+        this.loopTimer = setInterval(playChord, 3400);
+      }
+
+      // Mode 3: Deep Focus Rain — Soft filtered pink noise + gentle ambient drone
+      startRainSoundscape() {
+        const bufferSize = this.ctx.sampleRate * 3;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+
+        // Pink-ish filtered noise for soft rain texture
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + white * 0.0990460;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.06;
+        }
+
+        const rainSource = this.ctx.createBufferSource();
+        rainSource.buffer = noiseBuffer;
+        rainSource.loop = true;
+
+        const rainFilter = this.ctx.createBiquadFilter();
+        rainFilter.type = "lowpass";
+        rainFilter.frequency.setValueAtTime(950, this.ctx.currentTime);
+
+        const rainGain = this.ctx.createGain();
+        rainGain.gain.setValueAtTime(0.65, this.ctx.currentTime);
+
+        rainSource.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(this.masterGain);
+        rainSource.start();
+        this.activeNodes.push(rainSource);
+
+        // Gentle warm harmonic drone underneath
+        [130.81, 196.00].forEach((freq) => {
+          const osc = this.ctx.createOscillator();
+          const droneGain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          droneGain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+          osc.connect(droneGain);
+          droneGain.connect(this.masterGain);
+          osc.start();
+          this.activeNodes.push(osc);
+        });
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+     * INITIALIZATION & EVENT LISTENERS
+     * ----------------------------------------------------------------------- */
+    function initApp() {
+      // 1. Discord Button
+      if (OWNER_CONFIG.DISCORD_INVITE_URL && OWNER_CONFIG.DISCORD_INVITE_URL.trim() !== "") {
+        const discordBtn = document.getElementById("discord-btn");
+        discordBtn.href = OWNER_CONFIG.DISCORD_INVITE_URL.trim();
+        discordBtn.classList.remove("hidden");
+        discordBtn.classList.add("inline-flex");
+      }
+
+      // 2. Populate Timezone Dropdown
+      const tzSelect = document.getElementById("tz-select");
+      TIMEZONES.forEach((tz) => {
+        const opt = document.createElement("option");
+        opt.value = tz.value;
+        opt.textContent = tz.value === "AUTO"
+          ? `Auto (${state.localTimeZone})`
+          : tz.label;
+        tzSelect.appendChild(opt);
+      });
+      tzSelect.value = state.selectedTimeZone;
+      tzSelect.addEventListener("change", (e) => {
+        state.selectedTimeZone = e.target.value;
+        updateDashboard();
+      });
+
+      // 3. 12h / 24h Format Buttons
+      const btn12 = document.getElementById("fmt-12");
+      const btn24 = document.getElementById("fmt-24");
+      const syncFormatButtons = () => {
+        btn12.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${!state.use24Hour ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+        btn24.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.use24Hour ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+      };
+      btn12.addEventListener("click", () => { state.use24Hour = false; syncFormatButtons(); updateDashboard(); });
+      btn24.addEventListener("click", () => { state.use24Hour = true; syncFormatButtons(); updateDashboard(); });
+      syncFormatButtons();
+
+      // 4. Sort Buttons
+      const btnOrder = document.getElementById("sort-order");
+      const btnSoonest = document.getElementById("sort-soonest");
+      const syncSortButtons = () => {
+        btnOrder.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.sortMode === 'order' ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+        btnSoonest.className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${state.sortMode === 'soonest' ? 'bg-sage-600 text-white shadow-sm' : 'text-forest-600 hover:text-forest-900'}`;
+      };
+      btnOrder.addEventListener("click", () => { state.sortMode = "order"; syncSortButtons(); updateDashboard(); });
+      btnSoonest.addEventListener("click", () => { state.sortMode = "soonest"; syncSortButtons(); updateDashboard(); });
+      syncSortButtons();
+
+      // 5. Spawn Alert Chime Toggle
+      const chimeBtn = document.getElementById("chime-toggle");
+      const chimeLabel = document.getElementById("chime-label");
+      const chimeIcon = document.getElementById("chime-icon");
+      chimeBtn.addEventListener("click", () => {
+        state.chimeEnabled = !state.chimeEnabled;
+        if (state.chimeEnabled) {
+          chimeLabel.textContent = "60s Alert Chime: ON";
+          chimeBtn.classList.add("bg-sage-100", "text-sage-700", "border-sage-300");
+          chimeBtn.classList.remove("bg-matte-soft", "text-forest-600", "border-matte-border");
+          chimeIcon.classList.add("text-sage-600");
+          chimeIcon.classList.remove("text-forest-400");
+          playAlertChime();
+          showToast("Spawn alert chime enabled (triggers at 60s remaining).");
+        } else {
+          chimeLabel.textContent = "60s Alert Chime: OFF";
+          chimeBtn.classList.remove("bg-sage-100", "text-sage-700", "border-sage-300");
+          chimeBtn.classList.add("bg-matte-soft", "text-forest-600", "border-matte-border");
+          chimeIcon.classList.remove("text-sage-600");
+          chimeIcon.classList.add("text-forest-400");
+        }
+      });
+
+      // 6. Unconfigured Servers Toggle
+      renderUnconfiguredServers();
+      document.getElementById("unconfigured-toggle").addEventListener("click", () => {
+        state.unconfiguredOpen = !state.unconfiguredOpen;
+        document.getElementById("unconfigured-list").classList.toggle("hidden", !state.unconfiguredOpen);
+        document.getElementById("unconfigured-chevron").classList.toggle("rotate-180", state.unconfiguredOpen);
+      });
+
+      // 7. Ambient Music Player Setup
+      const player = new AmbientMusicPlayer(OWNER_CONFIG.PLAYLISTS);
+      const playlistSelect = document.getElementById("playlist-select");
+      const playBtn = document.getElementById("music-play-btn");
+      const iconPlay = document.getElementById("icon-play");
+      const iconPause = document.getElementById("icon-pause");
+      const statusDot = document.getElementById("music-status-dot");
+      const nowPlayingEl = document.getElementById("music-now-playing");
+      const subtitleEl = document.getElementById("music-subtitle");
+      const mp3Controls = document.getElementById("mp3-controls");
+      const muteBtn = document.getElementById("music-mute-btn");
+      const iconVolOn = document.getElementById("icon-vol-on");
+      const iconVolOff = document.getElementById("icon-vol-off");
+      const volumeSlider = document.getElementById("music-volume");
+
+      OWNER_CONFIG.PLAYLISTS.forEach((pl) => {
+        const opt = document.createElement("option");
+        opt.value = pl.id;
+        opt.textContent = pl.name;
+        playlistSelect.appendChild(opt);
+      });
+
+      const syncMusicUI = () => {
+        const info = player.getNowPlayingText();
+        nowPlayingEl.textContent = info.title;
+        subtitleEl.textContent = info.subtitle;
+
+        iconPlay.classList.toggle("hidden", player.isPlaying);
+        iconPause.classList.toggle("hidden", !player.isPlaying);
+
+        statusDot.className = `w-2 h-2 rounded-full shrink-0 ${
+          player.isPlaying ? 'bg-sage-600 animate-pulse' : 'bg-sage-300'
+        }`;
+
+        const isMp3 = player.currentPlaylist.type === "mp3";
+        mp3Controls.classList.toggle("hidden", !isMp3);
+        mp3Controls.classList.toggle("flex", isMp3);
+      };
+
+      playBtn.addEventListener("click", () => {
+        player.togglePlay();
+        syncMusicUI();
+      });
+
+      playlistSelect.addEventListener("change", (e) => {
+        player.selectPlaylist(e.target.value);
+        syncMusicUI();
+      });
+
+      document.getElementById("music-prev-btn").addEventListener("click", () => {
+        player.prevTrack();
+        syncMusicUI();
+      });
+
+      document.getElementById("music-next-btn").addEventListener("click", () => {
+        player.nextTrack();
+        syncMusicUI();
+      });
+
+      volumeSlider.addEventListener("input", (e) => {
+        player.setVolume(parseFloat(e.target.value));
+      });
+
+      muteBtn.addEventListener("click", () => {
+        const muted = player.toggleMute();
+        iconVolOn.classList.toggle("hidden", muted);
+        iconVolOff.classList.toggle("hidden", !muted);
+      });
+
+      syncMusicUI();
+
+      // 8. Start Live 1-Second Loop
+      updateDashboard();
+      setInterval(updateDashboard, 1000);
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
